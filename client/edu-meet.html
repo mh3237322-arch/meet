@@ -2088,8 +2088,7 @@ function renderAttendance(){
     av.textContent=(s.name[0]||'?').toUpperCase();
     const info=document.createElement('div');
     info.className='student-info';
-    const leftStr=s.leftAt?` · Left ${fmtTime(s.leftAt)}`:'';
-    info.innerHTML=`<div class="student-name">${escHtml(s.name)}${s.role==='instructor'?' 🎓':''}</div><div class="student-joined">Joined ${fmtTime(s.joinedAt)}${leftStr}</div>`;
+    info.innerHTML=`<div class="student-name">${escHtml(s.name)}${s.role==='instructor'?' 🎓':''}</div><div class="student-joined">Joined ${fmtTime(s.joinedAt)}</div>`;
     const status=document.createElement('div');
     status.className='student-status '+(s.role==='instructor'?'instructor':s.present?'present':'absent');
     status.innerHTML=s.role==='instructor'
@@ -2133,12 +2132,13 @@ function updatePeerCount(){
   $('peer-count-label').textContent=`${n} participant${n!==1?'s':''}`;
 }
 function exportAttendance(){
-  let csv='Name,Role,Joined At,Present\n';
+  let csv='Name,Role,Joined At,Left At,Present\n';
   _students.forEach(s=>{
-    csv+=`"${s.name}","${s.role}","${new Date(s.joinedAt).toLocaleString()}","${s.present?'Yes':'No'}"\n`;
+    const joinedAt=new Date(s.joinedAt).toLocaleString();
+    const leftAt=s.leftAt ? new Date(s.leftAt).toLocaleString() : '';
+    csv+=`"${s.name}","${s.role}","${joinedAt}","${leftAt}","${s.present?'Yes':'No'}"\n`;
   });
-  /* Prepend UTF-8 BOM (\uFEFF) so Excel detects UTF-8 and renders Arabic
-     names correctly instead of showing garbled characters. */
+  /* UTF-8 BOM so Excel opens Arabic names correctly */
   const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -2502,19 +2502,38 @@ async function startStudentScreenShare(){
   broadcastData({type:'edu-screen-start', sharer:_myName, sharerPeerId:_myPeerId,
     streamId:stream.id, trackId:scrTrack.id});
 
+  // Guard flag: prevents double-fire if both stopStudentScreenShare() and the
+  // browser's native "Stop sharing" button both trigger 'ended' simultaneously.
+  let _scrStopHandled = false;
   scrTrack.addEventListener('ended', async ()=>{
+    if(_scrStopHandled) return;
+    _scrStopHandled = true;
+
+    // Stop all remaining tracks in the stream (no-op if already stopped)
     stream.getTracks().forEach(t=>t.stop());
+
+    // Clear globals BEFORE async work so any concurrent call sees clean state
     _activeScreenTrack=null; _activeScreenStream=null; _activeScreenSharer=null;
     publishScreenShareState(false);
     hideSpotlight();
     $('screenshare-banner').classList.remove('visible');
     const rb=$('ctrl-request-screen');
     if(rb){ rb.querySelector('span').textContent='Request'; rb.classList.remove('off'); rb.disabled=false; }
-    // Remove the screen sender from all peers
-    for(const pc of Object.values(_peerConns)){
+
+    // Remove the screen sender from every PC, then renegotiate so the remote
+    // peer receives a new offer with the sender gone. Without this renegotiation
+    // the remote transceiver stays open and the instructor's spotlight never
+    // closes on the student's screen.
+    const renegJobs=[];
+    for(const [pid, pc] of Object.entries(_peerConns)){
       const sender=pc.getSenders().find(s=>s.track?.id===scrId);
-      if(sender) try{ pc.removeTrack(sender); }catch{}
+      if(sender){
+        try{ pc.removeTrack(sender); }catch{}
+        renegJobs.push(_renegotiate(pc, pid));
+      }
     }
+    await Promise.all(renegJobs);
+
     broadcastData({type:'edu-screen-stop', sharerPeerId:_myPeerId});
   });
 }
@@ -2689,8 +2708,8 @@ async function handleSignal(msg){
     case 'peer_left':{
       const pid=msg.peerId;
       const who=_peerNames[pid]||'Someone';
-      const s=_students.get(pid);
-      if(s){ s.present=false; s.leftAt=Date.now(); }
+      // Remove the student from attendance entirely on leave — no absent record kept
+      _students.delete(pid);
       cleanupPeer(pid);
       delete _peerConns[pid]; delete _peerStreams[pid];
       delete _peerMuted[pid]; delete _peerCamOff[pid]; delete _peerHands[pid];
@@ -2889,8 +2908,8 @@ function createPC(peerId, isOfferer){
     if(s==='failed'||s==='closed'){
       cleanupPeer(peerId);
       delete _peerConns[peerId]; delete _peerStreams[peerId];
-      const stu=_students.get(peerId);
-      if(stu&&stu.present){ stu.present=false; stu.leftAt=Date.now(); }
+      // Remove from attendance entirely (matches peer_left behaviour)
+      _students.delete(peerId);
       renderAttendance(); patchVideoGrid();
     }
   };
