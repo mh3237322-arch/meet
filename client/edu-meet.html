@@ -1,0 +1,3319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>EduMeet — SmartShare Education</title>
+<meta name="description" content="Professional educational video meetings with attendance tracking. Up to 500 students."/>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700;800&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+/* ═══════════════════════════════════════════════════════════
+   EduMeet — Standalone Educational Meeting Service
+   Dark-first · SmartShare Design System Compatible
+═══════════════════════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:'Geist',sans-serif;
+  background:#080c0c;
+  color:#f0f9f8;
+  --cyan:#0ABAB5;--cyan2:#0DD4CE;--cyan3:#56DFCF;--cyan4:#ADEED9;
+  --bg:#080c0c;--bg1:#0d1414;--bg2:#111a1a;--bg3:#162020;--bg4:#1c2a2a;
+  --hover:#203232;--active:#243838;
+  --bdr0:rgba(255,255,255,.04);--bdr1:rgba(255,255,255,.07);--bdr2:rgba(255,255,255,.11);
+  --bdr3:rgba(10,186,181,.25);--bdr4:rgba(10,186,181,.5);
+  --tx1:#f0f9f8;--tx2:#92b8b6;--tx3:#4e7a78;--tx4:#2d5250;
+  --green:#22c55e;--red:#ef4444;--amber:#f59e0b;
+  --radius:10px;--font:'Geist',sans-serif;--mono:'Geist Mono',monospace;
+}
+
+/* ══ BACK LINK ══ */
+.back-link{
+  position:fixed;top:16px;left:16px;z-index:9999;
+  display:flex;align-items:center;gap:6px;
+  padding:6px 12px;border-radius:20px;
+  background:var(--bg2);border:1px solid var(--bdr2);
+  color:var(--tx2);font-size:.78rem;font-weight:500;
+  text-decoration:none;transition:all .15s;
+}
+.back-link:hover{color:var(--cyan);border-color:var(--bdr3);}
+
+/* ══════════════════════════════════════════════════════
+   SCREEN SYSTEM
+══════════════════════════════════════════════════════ */
+.screen{position:fixed;inset:0;display:none;overflow:hidden;}
+.screen.active{display:flex;}
+
+/* ══════════════════════════════════════════════════════
+   1. LANDING / ENTRY SCREEN
+══════════════════════════════════════════════════════ */
+#screen-landing{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 80% 60% at 50% -10%, rgba(10,186,181,.18) 0%, transparent 60%), var(--bg);
+}
+.landing-glow{
+  position:absolute;top:-100px;left:50%;transform:translateX(-50%);
+  width:600px;height:400px;border-radius:50%;
+  background:radial-gradient(ellipse, rgba(10,186,181,.12) 0%, transparent 70%);
+  pointer-events:none;
+}
+.landing-logo{
+  display:flex;align-items:center;gap:10px;margin-bottom:40px;
+  animation:fadeUp .5s ease both;
+}
+.logo-icon{
+  width:44px;height:44px;border-radius:12px;
+  background:linear-gradient(135deg,var(--cyan),#0892D0);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;box-shadow:0 0 24px rgba(10,186,181,.35);
+}
+.logo-name{font-size:1.4rem;font-weight:700;letter-spacing:-.03em;}
+.logo-badge{
+  font-size:.65rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  background:var(--bg3);border:1px solid var(--bdr3);color:var(--cyan3);
+  padding:3px 8px;border-radius:20px;margin-left:4px;
+}
+
+.landing-card{
+  background:var(--bg2);border:1px solid var(--bdr2);border-radius:20px;
+  padding:40px;width:100%;max-width:440px;
+  animation:fadeUp .5s .1s ease both;
+  box-shadow:0 40px 80px rgba(0,0,0,.5), 0 0 0 1px var(--bdr1) inset;
+}
+.landing-title{font-size:1.5rem;font-weight:700;letter-spacing:-.03em;margin-bottom:6px;}
+.landing-sub{font-size:.87rem;color:var(--tx2);margin-bottom:28px;line-height:1.5;}
+
+.field{margin-bottom:16px;}
+.field label{display:block;font-size:.78rem;font-weight:600;color:var(--tx2);margin-bottom:7px;letter-spacing:.01em;}
+.field input,.field select{
+  width:100%;padding:11px 14px;border-radius:8px;
+  background:var(--bg3);border:1px solid var(--bdr2);
+  color:var(--tx1);font-size:.9rem;font-family:var(--font);
+  outline:none;transition:border .15s,box-shadow .15s;
+}
+.field input:focus,.field select:focus{border-color:var(--bdr4);box-shadow:0 0 0 3px rgba(10,186,181,.1);}
+.field select option{background:var(--bg3);}
+
+.role-cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.role-card{
+  padding:14px;border-radius:10px;border:1.5px solid var(--bdr2);
+  background:var(--bg3);cursor:pointer;transition:all .15s;
+  display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;
+}
+.role-card:hover{border-color:var(--bdr3);background:var(--bg4);}
+.role-card.selected{border-color:var(--cyan);background:rgba(10,186,181,.1);}
+.role-card .rc-icon{font-size:1.6rem;}
+.role-card .rc-name{font-size:.82rem;font-weight:600;}
+.role-card .rc-desc{font-size:.71rem;color:var(--tx3);}
+
+.divider{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--tx3);font-size:.78rem;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--bdr1);}
+
+.btn-primary{
+  width:100%;padding:13px;border-radius:10px;border:none;
+  background:var(--cyan);color:#020d0d;
+  font-size:.92rem;font-weight:700;font-family:var(--font);
+  cursor:pointer;transition:all .15s;letter-spacing:-.01em;
+}
+.btn-primary:hover{background:var(--cyan2);box-shadow:0 0 20px rgba(10,186,181,.35);}
+.btn-primary:disabled{opacity:.4;cursor:default;}
+
+.btn-ghost{
+  width:100%;padding:11px;border-radius:10px;border:1px solid var(--bdr2);
+  background:transparent;color:var(--tx1);
+  font-size:.88rem;font-weight:500;font-family:var(--font);
+  cursor:pointer;transition:all .15s;
+}
+.btn-ghost:hover{background:var(--hover);border-color:var(--bdr3);}
+
+.room-join-row{display:flex;gap:8px;}
+.room-join-row input{flex:1;}
+.room-join-row .btn-ghost{width:auto;padding:11px 18px;white-space:nowrap;}
+
+/* ══════════════════════════════════════════════════════
+   2. PRE-JOIN LOBBY SCREEN
+══════════════════════════════════════════════════════ */
+#screen-prejoin{
+  background:var(--bg);align-items:center;justify-content:center;
+  background-image:radial-gradient(ellipse 60% 50% at 50% 0%, rgba(10,186,181,.1) 0%, transparent 60%);
+}
+.prejoin-layout{
+  display:grid;grid-template-columns:1fr 380px;gap:28px;
+  width:100%;max-width:880px;padding:20px;
+  animation:fadeUp .4s ease both;
+}
+@media(max-width:720px){.prejoin-layout{grid-template-columns:1fr;}}
+
+/* Preview panel */
+.preview-panel{
+  background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;overflow:hidden;
+  display:flex;flex-direction:column;
+}
+.preview-video-wrap{
+  position:relative;flex:1;min-height:240px;background:#000;
+  display:flex;align-items:center;justify-content:center;
+}
+.preview-video-wrap video{
+  width:100%;height:100%;object-fit:cover;transform:scaleX(-1);
+}
+.preview-avatar{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:10px;
+}
+.preview-avatar-circle{
+  width:72px;height:72px;border-radius:50%;
+  background:var(--bg4);border:2px solid var(--bdr2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:2rem;
+}
+.preview-avatar-name{font-size:.88rem;color:var(--tx2);}
+.preview-cam-off-label{
+  position:absolute;bottom:12px;left:50%;transform:translateX(-50%);
+  background:rgba(0,0,0,.7);border:1px solid var(--bdr2);border-radius:20px;
+  padding:4px 12px;font-size:.75rem;color:var(--tx2);white-space:nowrap;
+}
+
+.preview-controls{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  padding:14px 20px;border-top:1px solid var(--bdr1);
+}
+.media-toggle{
+  width:48px;height:48px;border-radius:50%;border:1.5px solid var(--bdr2);
+  background:var(--bg3);cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--tx1);
+}
+.media-toggle:hover{background:var(--hover);border-color:var(--bdr3);}
+.media-toggle.off{background:var(--red);border-color:var(--red);color:#fff;}
+.media-toggle svg{pointer-events:none;}
+
+/* Settings panel */
+.settings-panel{
+  background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;
+  padding:28px;display:flex;flex-direction:column;gap:20px;
+}
+.settings-title{font-size:1.1rem;font-weight:700;letter-spacing:-.02em;}
+.settings-sub{font-size:.82rem;color:var(--tx2);margin-top:3px;}
+
+.info-row{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--bdr1);
+}
+.info-row .ir-label{font-size:.75rem;color:var(--tx3);flex:1;}
+.info-row .ir-val{font-size:.82rem;font-weight:600;color:var(--cyan3);}
+.info-badge{
+  padding:3px 9px;border-radius:20px;font-size:.7rem;font-weight:600;
+  background:rgba(10,186,181,.12);color:var(--cyan3);border:1px solid var(--bdr3);
+}
+
+.device-select select{
+  width:100%;padding:9px 12px;border-radius:8px;margin-top:6px;
+  background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx1);
+  font-size:.83rem;font-family:var(--font);outline:none;cursor:pointer;
+}
+.device-label{font-size:.75rem;font-weight:600;color:var(--tx2);margin-bottom:2px;}
+
+.prejoin-join-btn{
+  padding:14px;border-radius:12px;border:none;
+  background:var(--cyan);color:#020d0d;
+  font-size:1rem;font-weight:700;font-family:var(--font);
+  cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+}
+.prejoin-join-btn:hover{background:var(--cyan2);box-shadow:0 0 24px rgba(10,186,181,.4);}
+
+/* ══════════════════════════════════════════════════════
+   3. MEETING ROOM SCREEN
+══════════════════════════════════════════════════════ */
+#screen-meet{
+  flex-direction:column;background:var(--bg);
+}
+
+/* Top bar */
+.meet-topbar{
+  height:56px;min-height:56px;
+  display:flex;align-items:center;padding:0 16px;gap:8px;
+  background:var(--bg1);border-bottom:1px solid var(--bdr1);
+  z-index:100;flex-shrink:0;
+}
+@media(max-width:500px){
+  .meet-topbar{padding:0 10px;gap:6px;height:50px;min-height:50px;}
+  .meet-timer{display:none;}           /* hide timer on very small screens */
+}
+.meet-class-name{
+  font-size:.92rem;font-weight:700;letter-spacing:-.02em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;
+}
+.meet-timer{
+  font-size:.82rem;font-weight:600;font-family:var(--mono);
+  color:var(--tx2);background:var(--bg3);
+  padding:4px 10px;border-radius:20px;border:1px solid var(--bdr1);
+}
+.meet-peer-count{
+  display:flex;align-items:center;gap:5px;
+  font-size:.8rem;color:var(--tx2);
+  background:var(--bg3);padding:4px 10px;border-radius:20px;border:1px solid var(--bdr1);
+  white-space:nowrap;flex-shrink:0;
+}
+@media(max-width:500px){.meet-peer-count{padding:4px 8px;font-size:.72rem;}}
+.meet-peer-count .dot{width:6px;height:6px;border-radius:50%;background:var(--green);flex-shrink:0;}
+
+/* Meeting body */
+.meet-body{flex:1;display:flex;overflow:hidden;min-height:0;}
+
+/* Video grid */
+.video-grid-wrap{
+  flex:1;padding:12px;display:flex;flex-direction:column;
+  background:var(--bg);min-width:0;position:relative;
+}
+@media(max-width:900px){
+  .video-grid-wrap{
+    padding:8px;
+    /* Ensure video area fills correctly above the bottom bars */
+    padding-bottom:8px;
+  }
+}
+@media(max-width:500px){
+  .video-grid-wrap{padding:6px;}
+}
+.video-grid{
+  flex:1;display:grid;gap:8px;
+  grid-template-columns:1fr;/* updated dynamically */
+}
+.vid-cell{
+  position:relative;border-radius:12px;overflow:hidden;
+  background:#0a1010;border:1.5px solid var(--bdr1);
+  display:flex;align-items:center;justify-content:center;
+  min-height:120px;transition:border-color .2s;
+}
+@media(max-width:600px){.vid-cell{border-radius:8px;min-height:100px;}}
+.vid-cell.speaking{border-color:var(--cyan);}
+.vid-cell video{width:100%;height:100%;object-fit:cover;}
+.vid-cell.local video{transform:scaleX(-1);}
+.vid-cell-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+}
+.vid-avatar{
+  width:64px;height:64px;border-radius:50%;
+  background:var(--bg4);border:2px solid var(--bdr2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;font-weight:700;color:var(--tx1);
+}
+.vid-label{
+  position:absolute;bottom:8px;left:8px;right:8px;
+  display:flex;align-items:center;gap:5px;
+}
+.vid-name{
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  padding:3px 9px;border-radius:20px;font-size:.72rem;font-weight:600;
+  max-width:calc(100% - 40px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.vid-muted-icon{
+  background:rgba(0,0,0,.7);backdrop-filter:blur(4px);
+  width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;
+}
+.vid-role-badge{
+  position:absolute;top:8px;left:8px;
+  background:var(--cyan);color:#020d0d;
+  padding:2px 8px;border-radius:20px;font-size:.68rem;font-weight:700;
+}
+
+/* Right panel */
+.meet-right{
+  width:300px;flex-shrink:0;
+  background:var(--bg1);border-left:1px solid var(--bdr1);
+  display:flex;flex-direction:column;overflow:hidden;
+  transition:width .2s ease;
+}
+
+/* ── Mobile sidebar → bottom drawer ── */
+@media(max-width:900px){
+  /* #screen-meet becomes a flex column — no position:fixed children needed */
+  #screen-meet{
+    flex-direction:column;
+  }
+  /* Sidebar slides up as a bottom panel INSIDE the flex column */
+  .meet-right{
+    width:100% !important;
+    height:0;min-height:0;
+    border-left:none;border-top:1px solid var(--bdr1);
+    border-radius:18px 18px 0 0;
+    overflow:hidden;
+    transition:height .28s cubic-bezier(.4,0,.2,1);
+    box-shadow:0 -6px 24px rgba(0,0,0,.3);
+    order:3;flex-shrink:0;
+  }
+  .meet-right.drawer-open{
+    height:58vh;
+  }
+  /* Drawer handle bar */
+  .meet-right::before{
+    content:'';display:block;
+    width:36px;height:4px;border-radius:4px;
+    background:var(--bdr2);margin:10px auto 4px;flex-shrink:0;
+  }
+  /* meet-body takes all available space */
+  .meet-body{
+    flex:1;min-height:0;order:1;
+    padding-bottom:0;
+  }
+  /* Controls bar — stays in flow at the bottom */
+  .meet-controls{
+    order:4;flex-shrink:0;
+    position:static !important;
+  }
+}
+
+/* Mobile tab bar — icon buttons that open the drawer */
+.mobile-tab-bar{
+  display:none;
+}
+@media(max-width:900px){
+  .mobile-tab-bar{
+    display:flex;
+    order:2;flex-shrink:0;
+    background:var(--bg1);border-top:1px solid var(--bdr1);
+    padding:0;
+    /* NO position:fixed — sits in normal flow between meet-body and meet-right */
+  }
+  .mobile-tab-btn{
+    flex:1;display:flex;flex-direction:column;align-items:center;
+    gap:3px;padding:8px 4px;border:none;background:transparent;
+    color:var(--tx3);font-size:.62rem;font-weight:600;
+    font-family:var(--font);cursor:pointer;transition:color .14s;
+    position:relative;
+  }
+  .mobile-tab-btn.active{color:var(--cyan);}
+  .mobile-tab-btn.active::after{
+    content:'';position:absolute;top:0;left:20%;right:20%;
+    height:2px;border-radius:0 0 2px 2px;background:var(--cyan);
+  }
+  .mobile-tab-btn svg{ flex-shrink:0; }
+  /* Badge for unread chat */
+  .mobile-tab-btn .badge{
+    position:absolute;top:6px;right:calc(50% - 16px);
+    min-width:16px;height:16px;border-radius:8px;
+    background:var(--red);color:#fff;font-size:.6rem;font-weight:700;
+    display:none;align-items:center;justify-content:center;padding:0 4px;
+  }
+  .mobile-tab-btn .badge.visible{ display:flex; }
+}
+
+.right-tabs{
+  display:flex;border-bottom:1px solid var(--bdr1);flex-shrink:0;
+}
+.right-tab{
+  flex:1;padding:10px 8px;font-size:.75rem;font-weight:600;
+  background:none;border:none;color:var(--tx3);cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .15s;
+  font-family:var(--font);
+}
+.right-tab.active{color:var(--cyan);border-bottom-color:var(--cyan);}
+
+.right-panel{flex:1;overflow-y:auto;display:none;flex-direction:column;}
+.right-panel.active{display:flex;}
+
+/* Attendance panel */
+.attend-header{
+  padding:12px 14px;border-bottom:1px solid var(--bdr1);flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.attend-stats{display:flex;gap:8px;}
+.stat-chip{
+  display:flex;flex-direction:column;align-items:center;
+  background:var(--bg3);border:1px solid var(--bdr1);border-radius:8px;
+  padding:6px 12px;
+}
+.stat-chip .sc-num{font-size:1rem;font-weight:700;color:var(--cyan3);}
+.stat-chip .sc-lbl{font-size:.65rem;color:var(--tx3);}
+.attend-export{
+  padding:5px 10px;border-radius:6px;border:1px solid var(--bdr2);
+  background:transparent;color:var(--tx2);font-size:.73rem;font-family:var(--font);cursor:pointer;
+  transition:all .15s;
+}
+.attend-export:hover{border-color:var(--cyan);color:var(--cyan);}
+
+.student-list{flex:1;overflow-y:auto;padding:8px;}
+.student-item{
+  display:flex;align-items:center;gap:8px;
+  padding:8px 10px;border-radius:8px;transition:background .12s;
+  cursor:default;border-bottom:1px solid var(--bdr0);
+}
+.student-item:hover{background:var(--hover);}
+.student-avatar{
+  width:30px;height:30px;border-radius:50%;
+  background:var(--bg4);border:1px solid var(--bdr2);
+  display:flex;align-items:center;justify-content:center;
+  font-size:.82rem;font-weight:700;flex-shrink:0;
+}
+.student-info{flex:1;min-width:0;}
+.student-name{font-size:.8rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.student-joined{font-size:.68rem;color:var(--tx3);}
+.student-status{
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.student-status.present{color:var(--green);}
+.student-status.absent{color:var(--tx4);}
+.student-status.instructor{color:var(--cyan);}
+.student-mute-btn{
+  flex-shrink:0;width:24px;height:24px;border-radius:6px;
+  border:1px solid var(--bdr2);background:transparent;
+  color:var(--tx2);cursor:pointer;display:none;
+  align-items:center;justify-content:center;transition:all .12s;
+  font-size:.7rem;
+}
+.student-item:hover .student-mute-btn{display:flex;}
+.student-mute-btn:hover{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);color:var(--red);}
+.student-mute-btn.is-muted{display:flex;background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:var(--red);}
+/* Kick button */
+.student-kick-btn{
+  flex-shrink:0;width:24px;height:24px;border-radius:6px;
+  border:1px solid var(--bdr2);background:transparent;
+  color:var(--tx2);cursor:pointer;display:none;
+  align-items:center;justify-content:center;transition:all .12s;
+  font-size:.7rem;
+}
+.student-item:hover .student-kick-btn{display:flex;}
+.student-kick-btn:hover{background:rgba(239,68,68,.2);border-color:rgba(239,68,68,.5);color:var(--red);}
+/* Screen request toast — shows to instructor for approval */
+.screen-request-toast{
+  display:none;position:fixed;top:72px;left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1.5px solid rgba(10,186,181,.35);border-radius:14px;
+  padding:14px 18px;max-width:340px;width:90%;z-index:800;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);animation:slideDown .3s ease;
+}
+.screen-request-toast.visible{display:block;}
+.screen-req-title{font-size:.82rem;font-weight:700;margin-bottom:6px;}
+.screen-req-sub{font-size:.78rem;color:var(--tx2);margin-bottom:12px;}
+.screen-req-btns{display:flex;gap:8px;}
+.screen-req-approve{
+  flex:1;padding:8px;border-radius:8px;border:none;
+  background:var(--cyan);color:#020d0d;font-size:.8rem;font-weight:700;
+  font-family:var(--font);cursor:pointer;transition:all .14s;
+}
+.screen-req-approve:hover{background:var(--cyan2);}
+.screen-req-deny{
+  flex:1;padding:8px;border-radius:8px;
+  border:1px solid var(--bdr2);background:transparent;
+  color:var(--tx1);font-size:.8rem;font-weight:600;
+  font-family:var(--font);cursor:pointer;transition:all .14s;
+}
+.screen-req-deny:hover{background:var(--hover);}
+
+/* Chat panel */
+.chat-msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;}
+.chat-msg{max-width:90%;}
+.chat-msg.mine{align-self:flex-end;}
+.chat-msg-bubble{
+  padding:7px 10px;border-radius:10px;font-size:.8rem;line-height:1.45;
+  background:var(--bg3);border:1px solid var(--bdr1);
+}
+.chat-msg.mine .chat-msg-bubble{background:rgba(10,186,181,.15);border-color:var(--bdr3);}
+.chat-msg-sender{font-size:.68rem;color:var(--tx3);margin-bottom:2px;font-weight:600;}
+.chat-input-row{
+  padding:10px;border-top:1px solid var(--bdr1);display:flex;gap:6px;flex-shrink:0;
+}
+.chat-input-row textarea{
+  flex:1;padding:8px 12px;border-radius:8px;
+  background:var(--bg3);border:1px solid var(--bdr2);
+  color:var(--tx1);font-size:.82rem;font-family:var(--font);outline:none;
+  resize:none;               /* no manual resize handle */
+  overflow-y:hidden;         /* hide scrollbar until max-height reached */
+  min-height:36px;           /* same height as before */
+  max-height:120px;          /* ~4–5 lines, then scroll */
+  line-height:1.45;
+  box-sizing:border-box;
+  display:block;
+  transition:height .1s ease;
+}
+.chat-input-row textarea:focus{border-color:var(--bdr4);}
+/* When content exceeds max-height, show scrollbar */
+.chat-input-row textarea.overflow{overflow-y:auto;}
+/* force-muted mic button locked state */
+.ctrl-btn.force-muted{
+  opacity:.55;
+  cursor:not-allowed !important;
+  pointer-events:none;
+}
+.chat-send{
+  padding:8px 12px;border-radius:8px;border:none;
+  background:var(--cyan);color:#020d0d;font-size:.82rem;font-weight:700;
+  font-family:var(--font);cursor:pointer;transition:all .15s;
+}
+.chat-send:hover{background:var(--cyan2);}
+
+/* Bottom controls */
+.meet-controls{
+  height:72px;min-height:72px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  background:var(--bg1);border-top:1px solid var(--bdr1);
+  padding:0 20px;
+}
+.ctrl-btn{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 14px;border-radius:12px;border:1.5px solid var(--bdr2);
+  background:var(--bg3);color:var(--tx1);cursor:pointer;
+  transition:all .15s;font-family:var(--font);
+}
+.ctrl-btn:hover{background:var(--hover);border-color:var(--bdr3);}
+.ctrl-btn.off{background:rgba(239,68,68,.15);border-color:var(--red);color:var(--red);}
+.ctrl-btn svg{flex-shrink:0;}
+.ctrl-btn span{font-size:.66rem;font-weight:600;white-space:nowrap;}
+.ctrl-btn-end{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:8px 20px;border-radius:12px;border:none;
+  background:var(--red);color:#fff;cursor:pointer;transition:all .15s;font-family:var(--font);
+}
+.ctrl-btn-end:hover{background:#dc2626;}
+.ctrl-btn-end span{font-size:.66rem;font-weight:600;}
+
+/* Mobile control bar — smaller, tighter */
+@media(max-width:600px){
+  .meet-controls{
+    gap:6px;padding:0 10px;height:66px;min-height:66px;
+  }
+  .ctrl-btn{
+    padding:7px 10px;border-radius:10px;
+  }
+  .ctrl-btn span{font-size:.58rem;}
+  .ctrl-btn-end{
+    padding:7px 14px;border-radius:10px;
+  }
+  .ctrl-btn-end span{font-size:.58rem;}
+}
+@media(max-width:380px){
+  .ctrl-btn span,.ctrl-btn-end span{display:none;}
+  .ctrl-btn{padding:10px;border-radius:50%;width:44px;height:44px;justify-content:center;}
+  .ctrl-btn-end{padding:10px;border-radius:50%;width:44px;height:44px;justify-content:center;}
+}
+
+/* Screenshare indicator */
+.screenshare-banner{
+  display:none;flex-shrink:0;
+  padding:7px 14px;background:rgba(245,158,11,.1);
+  border-bottom:1px solid rgba(245,158,11,.2);
+  font-size:.78rem;color:var(--amber);text-align:center;
+  align-items:center;justify-content:center;gap:6px;
+}
+.screenshare-banner.visible{display:flex;}
+
+/* Screen share spotlight — replaces video grid entirely when sharing is active */
+.screen-spotlight{
+  display:none;
+  flex:1;flex-direction:column;
+  background:#000;min-height:0;min-width:0;
+}
+.screen-spotlight.visible{display:flex;}
+.screen-spotlight video{
+  flex:1;width:100%;min-height:0;
+  object-fit:contain;background:#000;
+}
+.screen-spotlight-bar{
+  flex-shrink:0;height:40px;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  background:rgba(10,186,181,.12);border-top:1px solid rgba(10,186,181,.2);
+  font-size:.8rem;color:var(--cyan3);font-weight:600;
+}
+/* When spotlight is visible, hide the video grid tiles */
+.video-grid-wrap.screen-active .video-grid{display:none;}
+.video-grid-wrap.screen-active{padding:0;}
+
+/* Poll overlay */
+.poll-overlay{
+  display:none;position:fixed;inset:0;z-index:500;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+}
+.poll-overlay.visible{display:flex;}
+.poll-card{
+  background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;
+  padding:28px;width:100%;max-width:380px;
+  animation:fadeUp .25s ease;
+}
+.poll-question{font-size:1rem;font-weight:600;margin-bottom:16px;}
+.poll-options{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.poll-opt{
+  padding:10px 14px;border-radius:8px;border:1.5px solid var(--bdr2);
+  background:var(--bg3);cursor:pointer;font-size:.86rem;transition:all .15s;
+  font-family:var(--font);color:var(--tx1);text-align:left;
+}
+.poll-opt:hover{border-color:var(--bdr3);background:var(--bg4);}
+.poll-opt.selected{border-color:var(--cyan);background:rgba(10,186,181,.1);}
+.poll-opt.result-bar{
+  position:relative;overflow:hidden;cursor:default;
+}
+.poll-opt-fill{
+  position:absolute;top:0;left:0;bottom:0;
+  background:rgba(10,186,181,.15);transition:width .5s ease;
+}
+.poll-opt-text{position:relative;display:flex;justify-content:space-between;gap:8px;}
+
+/* Announcement toast */
+.announce-toast{
+  position:fixed;top:72px;left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--bdr3);border-radius:12px;
+  padding:12px 20px;max-width:380px;width:90%;z-index:400;
+  display:none;animation:slideDown .3s ease;box-shadow:0 8px 32px rgba(0,0,0,.4);
+}
+.announce-toast.visible{display:block;}
+.announce-from{font-size:.72rem;color:var(--cyan3);font-weight:600;margin-bottom:4px;}
+.announce-text{font-size:.85rem;line-height:1.45;}
+
+/* Instructor controls panel */
+.instr-controls{
+  padding:10px;border-bottom:1px solid var(--bdr1);flex-shrink:0;
+}
+.instr-row{display:flex;gap:6px;flex-wrap:wrap;}
+.instr-btn{
+  flex:1;min-width:0;padding:7px 8px;border-radius:7px;
+  border:1px solid var(--bdr2);background:var(--bg3);
+  color:var(--tx1);font-size:.72rem;font-weight:600;font-family:var(--font);
+  cursor:pointer;transition:all .15s;white-space:nowrap;
+}
+.instr-btn:hover{background:var(--hover);border-color:var(--bdr3);}
+.instr-btn.primary{background:rgba(10,186,181,.15);border-color:var(--bdr3);color:var(--cyan3);}
+.instr-btn.danger{border-color:rgba(239,68,68,.3);color:var(--red);}
+
+/* Toast system */
+.toast{
+  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
+  background:var(--bg2);border:1px solid var(--bdr2);border-radius:10px;
+  padding:10px 18px;font-size:.82rem;z-index:9999;
+  animation:fadeUp .25s ease;white-space:nowrap;box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+
+/* Animations */
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideDown{from{opacity:0;transform:translate(-50%,-12px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* Scrollbars */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:4px;}
+
+/* Pulse dot */
+.dot-pulse{width:8px;height:8px;border-radius:50%;background:var(--green);}
+@media(max-width:440px){.invite-label{display:none;}}
+.dot-pulse{animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.85)}}
+
+/* Modal overlay for announce/poll creation */
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:600;
+  background:rgba(0,0,0,.6);backdrop-filter:blur(4px);
+  align-items:center;justify-content:center;
+}
+.modal-overlay.visible{display:flex;}
+.modal-box{
+  background:var(--bg2);border:1px solid var(--bdr2);border-radius:16px;
+  padding:28px;width:100%;max-width:400px;
+  animation:fadeUp .25s ease;
+}
+.modal-title{font-size:1rem;font-weight:700;margin-bottom:16px;}
+.modal-field{margin-bottom:12px;}
+.modal-field label{display:block;font-size:.75rem;font-weight:600;color:var(--tx2);margin-bottom:6px;}
+.modal-field input,.modal-field textarea{
+  width:100%;padding:9px 12px;border-radius:8px;
+  background:var(--bg3);border:1px solid var(--bdr2);color:var(--tx1);
+  font-size:.85rem;font-family:var(--font);outline:none;resize:vertical;
+}
+.modal-field textarea{min-height:80px;}
+.modal-field input:focus,.modal-field textarea:focus{border-color:var(--bdr4);}
+.modal-actions{display:flex;gap:8px;margin-top:16px;}
+.modal-btn{
+  flex:1;padding:10px;border-radius:8px;border:1px solid var(--bdr2);
+  background:var(--bg3);color:var(--tx1);font-size:.84rem;font-weight:600;
+  font-family:var(--font);cursor:pointer;transition:all .15s;
+}
+.modal-btn.primary{background:var(--cyan);border-color:var(--cyan);color:#020d0d;}
+.modal-btn:hover{background:var(--hover);}
+.modal-btn.primary:hover{background:var(--cyan2);}
+</style>
+</head>
+<body>
+
+<!-- Back link -->
+<a href="/" class="back-link" id="back-link">
+  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+  SmartShare
+</a>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 1: LANDING / ENTRY
+══════════════════════════════════════════ -->
+<div id="screen-landing" class="screen active">
+  <div class="landing-glow"></div>
+  <div class="landing-logo">
+    <div class="logo-icon">🎓</div>
+    <span class="logo-name">EduMeet</span>
+    <span class="logo-badge">by SmartShare</span>
+  </div>
+  <div class="landing-card">
+
+    <!-- ── DEFAULT: Create or join ── -->
+    <div id="landing-default">
+      <div class="landing-title">Join or start a class</div>
+      <div class="landing-sub">Professional education meetings · Up to 500 students · Attendance tracked automatically</div>
+
+      <div class="field">
+        <label>Your Name</label>
+        <input id="name-input" type="text" placeholder="Enter your full name…" maxlength="40" autocomplete="name"/>
+      </div>
+
+      <div style="margin-bottom:16px;">
+        <div style="font-size:.78rem;font-weight:600;color:var(--tx2);margin-bottom:8px;">Join as</div>
+        <div class="role-cards">
+          <div class="role-card selected" data-role="student" id="role-student">
+            <div class="rc-icon">👤</div>
+            <div class="rc-name">Student</div>
+            <div class="rc-desc">Attend a class</div>
+          </div>
+          <div class="role-card" data-role="instructor" id="role-instructor">
+            <div class="rc-icon">🎓</div>
+            <div class="rc-name">Instructor</div>
+            <div class="rc-desc">Host a class</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" id="btn-create-room">
+        <span id="btn-create-label">🚀 Create Class Room</span>
+      </button>
+
+      <div class="divider">or join existing</div>
+
+      <div class="room-join-row">
+        <input id="join-room-input" type="text" placeholder="Paste room ID or link…" autocomplete="off" spellcheck="false"/>
+        <button class="btn-ghost" id="btn-join-room">Join →</button>
+      </div>
+    </div>
+
+    <!-- ── INVITE MODE: Student joining via shared link ── -->
+    <div id="landing-invite" style="display:none">
+      <div style="text-align:center;margin-bottom:24px;">
+        <div style="font-size:2.4rem;margin-bottom:10px;">🎓</div>
+        <div class="landing-title">You're invited to join a class</div>
+        <div id="invite-room-label" style="font-size:.82rem;color:var(--cyan3);font-weight:600;margin-top:6px;font-family:var(--mono);"></div>
+      </div>
+
+      <div class="field">
+        <label>Enter your name to join</label>
+        <input id="name-input-invite" type="text" placeholder="Your full name…" maxlength="40" autocomplete="name"/>
+      </div>
+
+      <button class="btn-primary" id="btn-join-invite">Join Class →</button>
+
+      <div style="margin-top:12px;text-align:center;">
+        <a href="/edu-meet.html" style="font-size:.78rem;color:var(--tx3);text-decoration:none;border-bottom:1px solid var(--bdr2);">Start your own class instead</a>
+      </div>
+    </div>
+
+    <div style="margin-top:14px;padding:10px 14px;border-radius:8px;background:var(--bg3);border:1px solid var(--bdr1);font-size:.75rem;color:var(--tx3);display:flex;align-items:center;gap:8px;">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      End-to-end encrypted · No account required · P2P powered
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 2: PRE-JOIN LOBBY
+══════════════════════════════════════════ -->
+<div id="screen-prejoin" class="screen">
+  <div class="prejoin-layout">
+
+    <!-- Camera/mic preview -->
+    <div class="preview-panel">
+      <div class="preview-video-wrap" id="preview-video-wrap">
+        <video id="preview-video" autoplay playsinline muted></video>
+        <div class="preview-avatar" id="preview-avatar">
+          <div class="preview-avatar-circle" id="preview-avatar-circle">😊</div>
+          <div class="preview-avatar-name" id="preview-avatar-name">Your Name</div>
+        </div>
+        <div class="preview-cam-off-label" id="preview-cam-label" style="display:none">Camera is off</div>
+      </div>
+      <div class="preview-controls">
+        <!-- Mic toggle -->
+        <button class="media-toggle" id="toggle-mic-pre" title="Toggle microphone">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+        </button>
+        <!-- Cam toggle -->
+        <button class="media-toggle" id="toggle-cam-pre" title="Toggle camera">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+        </button>
+        <!-- Speaker test -->
+        <button class="media-toggle" id="test-speaker" title="Test speaker">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Settings & join -->
+    <div class="settings-panel">
+      <div>
+        <div class="settings-title" id="prejoin-title">Ready to join?</div>
+        <div class="settings-sub" id="prejoin-class-name" style="color:var(--cyan3);font-weight:600;margin-top:4px;"></div>
+      </div>
+
+      <div class="info-row">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="5"/><path d="M3 21v-1a9 9 0 0 1 18 0v1"/></svg>
+        <span class="ir-label" id="prejoin-name-display">Your Name</span>
+        <span class="info-badge" id="prejoin-role-badge">Student</span>
+      </div>
+
+      <div class="info-row">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+        <span class="ir-label">Room ID</span>
+        <span class="ir-val" id="prejoin-room-id" style="font-size:.72rem;font-family:var(--mono)">—</span>
+      </div>
+
+      <!-- Device selects -->
+      <div>
+        <div class="device-label">🎙 Microphone</div>
+        <div class="device-select">
+          <select id="sel-mic">
+            <option value="">Default microphone</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="device-label">📹 Camera</div>
+        <div class="device-select">
+          <select id="sel-cam">
+            <option value="">Default camera</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <div class="device-label">🔊 Speaker</div>
+        <div class="device-select">
+          <select id="sel-spk">
+            <option value="">Default speaker</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Media state summary -->
+      <div id="media-state-row" style="display:flex;gap:8px;">
+        <div id="mic-state-chip" style="flex:1;padding:8px 10px;border-radius:8px;background:var(--bg3);border:1px solid var(--bdr2);font-size:.75rem;font-weight:600;display:flex;align-items:center;gap:5px;color:var(--green);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/></svg>
+          Mic On
+        </div>
+        <div id="cam-state-chip" style="flex:1;padding:8px 10px;border-radius:8px;background:var(--bg3);border:1px solid var(--bdr2);font-size:.75rem;font-weight:600;display:flex;align-items:center;gap:5px;color:var(--green);">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          Camera On
+        </div>
+      </div>
+
+      <!-- Device warning — shown when mic/cam not available -->
+      <div id="device-warning" style="display:none;align-items:center;gap:8px;padding:10px 14px;border-radius:8px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);font-size:.78rem;color:#f59e0b;line-height:1.4;"></div>
+
+      <button class="prejoin-join-btn" id="btn-enter-meet">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Join Class Now
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     SCREEN 3: MEETING ROOM
+══════════════════════════════════════════ -->
+<div id="screen-meet" class="screen">
+
+  <!-- Top bar -->
+  <div class="meet-topbar">
+    <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
+      <span style="font-size:1.1rem;">🎓</span>
+      <span class="meet-class-name" id="meet-class-display">Class Room</span>
+    </div>
+    <span class="meet-timer" id="meet-timer">00:00</span>
+    <div class="meet-peer-count">
+      <span class="dot dot-pulse"></span>
+      <span id="peer-count-label">1 participant</span>
+    </div>
+    <button style="padding:5px 12px;border-radius:8px;border:1px solid var(--bdr2);background:transparent;color:var(--tx2);font-size:.75rem;font-weight:600;cursor:pointer;font-family:var(--font);" id="btn-copy-invite" title="Copy invite link">
+      🔗 Invite
+    </button>
+  </div>
+
+  <!-- Screenshare banner -->
+  <div class="screenshare-banner" id="screenshare-banner">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+    Screen sharing active
+  </div>
+
+  <div class="meet-body">
+
+    <!-- Video grid -->
+    <div class="video-grid-wrap">
+      <div class="video-grid" id="video-grid">
+        <!-- Populated by JS -->
+      </div>
+      <!-- Screen share spotlight — shown to all participants when instructor shares -->
+      <div class="screen-spotlight" id="screen-spotlight">
+        <video id="screen-spotlight-video" autoplay playsinline muted></video>
+        <div class="screen-spotlight-bar">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          <span id="screen-spotlight-label">Instructor is sharing their screen</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right sidebar -->
+    <div class="meet-right" id="meet-right">
+      <div class="right-tabs">
+        <button class="right-tab active" data-panel="attendance">Attendance</button>
+        <button class="right-tab" data-panel="chat">Chat</button>
+        <button class="right-tab" data-panel="info">Info</button>
+      </div>
+
+      <!-- Attendance panel -->
+      <div class="right-panel active" id="panel-attendance">
+        <div class="attend-header">
+          <div class="attend-stats">
+            <div class="stat-chip">
+              <span class="sc-num" id="stat-present">0</span>
+              <span class="sc-lbl">Present</span>
+            </div>
+            <div class="stat-chip">
+              <span class="sc-num" id="stat-total">0</span>
+              <span class="sc-lbl">Total</span>
+            </div>
+          </div>
+          <button class="attend-export" id="btn-export-csv" style="display:none">⬇ CSV</button>
+        </div>
+
+        <!-- Instructor controls (only shown for instructors) -->
+        <div class="instr-controls" id="instr-controls" style="display:none">
+          <div class="instr-row">
+            <button class="instr-btn primary" id="instr-take-attend">📋 Mark All</button>
+            <button class="instr-btn" id="instr-announce">📢 Announce</button>
+          </div>
+          <div class="instr-row" style="margin-top:6px;">
+            <button class="instr-btn" id="instr-poll">📊 Poll</button>
+            <button class="instr-btn" id="instr-mute-all">🔇 Mute All</button>
+          </div>
+          <div class="instr-row" style="margin-top:6px;">
+            <button class="instr-btn danger" id="instr-end-class">⏹ End Class</button>
+          </div>
+          <!-- Raised hands list — only visible when students raise hand -->
+          <div id="raised-hands-section" style="display:none;margin-top:10px;padding:8px 10px;border-radius:8px;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);">
+            <div style="font-size:.72rem;font-weight:700;color:#f59e0b;margin-bottom:6px;display:flex;align-items:center;gap:5px;">
+              ✋ Raised Hands
+              <span id="raised-hands-count" style="background:rgba(245,158,11,.2);padding:1px 6px;border-radius:10px;font-size:.68rem;">0</span>
+            </div>
+            <div id="raised-hands-list" style="display:flex;flex-direction:column;gap:4px;"></div>
+          </div>
+        </div>
+
+        <div class="student-list" id="student-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Chat panel -->
+      <div class="right-panel" id="panel-chat">
+        <div class="chat-msgs" id="chat-msgs"></div>
+        <div class="chat-input-row">
+          <textarea id="chat-input" placeholder="Message everyone…" maxlength="500" rows="1"></textarea>
+          <button class="chat-send" id="chat-send">↑</button>
+        </div>
+      </div>
+
+      <!-- Info panel -->
+      <div class="right-panel" id="panel-info" style="padding:14px;gap:10px;">
+        <div style="font-size:.82rem;font-weight:700;color:var(--tx2);margin-bottom:4px;">Room Info</div>
+        <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <span style="font-size:.72rem;color:var(--tx3);">Room ID</span>
+          <span style="font-size:.78rem;font-family:var(--mono);color:var(--cyan3);" id="info-room-id">—</span>
+        </div>
+        <div class="info-row" style="flex-direction:column;align-items:flex-start;gap:4px;">
+          <span style="font-size:.72rem;color:var(--tx3);">Invite Link</span>
+          <span style="font-size:.72rem;font-family:var(--mono);word-break:break-all;color:var(--tx2);" id="info-invite-link">—</span>
+        </div>
+        <button class="btn-ghost" style="font-size:.78rem;padding:8px;" id="btn-copy-link-info">📋 Copy Invite Link</button>
+        <div style="font-size:.72rem;color:var(--tx3);margin-top:8px;line-height:1.5;">
+          Share this link with students to join the class. Maximum 500 participants.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile bottom tab bar — INSIDE screen-meet so it receives events correctly -->
+  <div class="mobile-tab-bar" id="mobile-tab-bar">
+    <button class="mobile-tab-btn" id="mob-tab-attend" data-panel="attendance">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Attendance
+    </button>
+    <button class="mobile-tab-btn" id="mob-tab-chat" data-panel="chat">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      Chat
+      <span class="badge" id="chat-badge">0</span>
+    </button>
+    <button class="mobile-tab-btn" id="mob-tab-info" data-panel="info">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Info
+    </button>
+  </div>
+
+  <!-- Bottom controls -->
+  <div class="meet-controls">
+    <button class="ctrl-btn" id="ctrl-mic" title="Mute/Unmute">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>
+      <span>Mute</span>
+    </button>
+    <button class="ctrl-btn" id="ctrl-cam" title="Camera on/off">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+      <span>Camera</span>
+    </button>
+    <button class="ctrl-btn" id="ctrl-screen" title="Share screen">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      <span>Share</span>
+    </button>
+    <button class="ctrl-btn" id="ctrl-hand" title="Raise hand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>
+      <span>Hand</span>
+    </button>
+    <!-- Screen share request button — students only, shown via updateInstructorUI -->
+    <button class="ctrl-btn" id="ctrl-request-screen" style="display:none" title="Request to share your screen">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/><polyline points="8 10 12 6 16 10"/></svg>
+      <span>Request</span>
+    </button>
+    <button class="ctrl-btn-end" id="ctrl-end">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18.36 6.64A9 9 0 0 1 20.77 15H3.23a9 9 0 0 1 2.41-8.36l-.76-.77A10.43 10.43 0 0 0 2 14a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1 10.43 10.43 0 0 0-2.88-7.13z"/></svg>
+      <span>Leave</span>
+    </button>
+  </div>
+</div>
+
+<!-- Screen share request toast — shown to instructor for approval -->
+<div class="screen-request-toast" id="screen-request-toast">
+  <div class="screen-req-title">🖥 Screen share request</div>
+  <div class="screen-req-sub" id="screen-req-name">A student wants to share their screen</div>
+  <div class="screen-req-btns">
+    <button class="screen-req-approve" id="screen-req-approve">✓ Allow</button>
+    <button class="screen-req-deny"    id="screen-req-deny">✕ Deny</button>
+  </div>
+</div>
+
+<!-- Announcement toast -->
+<div class="announce-toast" id="announce-toast">
+  <div class="announce-from" id="announce-from">Instructor</div>
+  <div class="announce-text" id="announce-text"></div>
+</div>
+
+<!-- Poll overlay -->
+<div class="poll-overlay" id="poll-overlay">
+  <div class="poll-card" id="poll-card">
+    <div class="poll-question" id="poll-question"></div>
+    <div class="poll-options" id="poll-options"></div>
+    <button class="btn-ghost" id="poll-close" style="font-size:.82rem;padding:8px;" onclick="document.getElementById('poll-overlay').classList.remove('visible')">Close</button>
+  </div>
+</div>
+
+<!-- Announcement modal (instructor) -->
+<div class="modal-overlay" id="modal-announce">
+  <div class="modal-box">
+    <div class="modal-title">📢 Broadcast Announcement</div>
+    <div class="modal-field">
+      <label>Message</label>
+      <textarea id="announce-msg-input" placeholder="Type your announcement…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="document.getElementById('modal-announce').classList.remove('visible')">Cancel</button>
+      <button class="modal-btn primary" id="btn-send-announce">Broadcast</button>
+    </div>
+  </div>
+</div>
+
+<!-- Poll creation modal (instructor) -->
+<div class="modal-overlay" id="modal-poll">
+  <div class="modal-box">
+    <div class="modal-title">📊 Create Quick Poll</div>
+    <div class="modal-field">
+      <label>Question</label>
+      <input id="poll-q-input" type="text" placeholder="e.g. Did you understand this concept?"/>
+    </div>
+    <div class="modal-field">
+      <label>Options (one per line)</label>
+      <textarea id="poll-opts-input" placeholder="Yes&#10;No&#10;Partially" style="min-height:90px;"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="document.getElementById('modal-poll').classList.remove('visible')">Cancel</button>
+      <button class="modal-btn primary" id="btn-launch-poll">Launch Poll</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════
+   EduMeet — Core Application Logic  (fully audited)
+   · Correct WS message types matching server (offer/answer/ice-candidate/leave)
+   · Data channel: only offerer creates it; answerer receives via ondatachannel
+   · No double-send (DC only; WS is signaling-only)
+   · Stable video grid (patch DOM, never rebuild existing cells)
+   · Clipboard fallback for HTTP contexts
+   · Event listeners registered once, not per screen transition
+   · cleanupPeer only on failed/closed, not disconnected (ICE restart safe)
+   · leaveRoom sends 'leave' to server
+═══════════════════════════════════════════════════════ */
+'use strict';
+
+/* ── Helpers ── */
+const $ = id => document.getElementById(id);
+const uid = () => Math.random().toString(36).slice(2,10);
+const fmtTime = ms => new Date(ms).toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+const fmtDur  = s  => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+
+function showToast(msg, dur=2800){
+  const t=document.createElement('div');
+  t.className='toast'; t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), dur);
+}
+
+function copyText(text){
+  if(navigator.clipboard?.writeText){
+    navigator.clipboard.writeText(text).then(()=>showToast('📋 Copied!')).catch(()=>fallbackCopy(text));
+  } else { fallbackCopy(text); }
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text; ta.style.cssText='position:fixed;opacity:0';
+  document.body.appendChild(ta); ta.select();
+  document.execCommand('copy'); ta.remove();
+  showToast('📋 Copied!');
+}
+
+/* ══════════════════════════════════════════════════════
+   STATE
+══════════════════════════════════════════════════════ */
+let _myName   = '';
+let _myRole   = 'student';   // 'student' | 'instructor'
+let _myPeerId = null;
+let _roomId   = null;
+let _className= 'EduMeet Class';
+
+let _micOn        = true;
+let _camOn        = true;
+let _handUp       = false;
+let _screenSharing= false;
+
+let _localStream  = null;   // cam+mic MediaStream (may be null if denied)
+let _screenStream = null;   // screen-share MediaStream
+let _previewStream= null;   // pre-join preview stream
+
+// peerId → RTCPeerConnection
+const _peerConns  = {};
+// peerId → MediaStream  (remote)
+const _peerStreams = {};
+// peerId → string (name)
+const _peerNames  = {};
+// peerId → string ('student'|'instructor')
+const _peerRoles  = {};
+// peerId → bool (muted)
+const _peerMuted  = {};
+// peerId → bool (cam off)
+const _peerCamOff = {};
+// peerId → bool (hand raised)
+const _peerHands  = {};
+// peerId → RTCDataChannel (the ONE open channel per peer)
+const _peerDCs    = {};
+
+let _ws           = null;
+let _iceServers   = [];
+let _sessionStart = null;
+let _timerIv      = null;
+
+// Attendance: peerId → {name, role, joinedAt, present}
+const _students = new Map();
+const _chatHistory = [];
+
+let _activePoll  = null;
+let _myPollVote  = null;
+
+const DEFAULT_ICE = [
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun2.l.google.com:19302'},
+];
+
+/* ══════════════════════════════════════════════════════
+   SCREEN SWITCHER
+══════════════════════════════════════════════════════ */
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  $('screen-'+name).classList.add('active');
+  $('back-link').style.display = name==='meet'?'none':'flex';
+}
+
+/* ══════════════════════════════════════════════════════
+   SCREEN 1 — LANDING
+══════════════════════════════════════════════════════ */
+(function initLanding(){
+  // ── Check if this is an invite link (?r= in URL) ──
+  const urlRoom = new URLSearchParams(location.search).get('r')
+                ||new URLSearchParams(location.search).get('room');
+
+  if(urlRoom){
+    // INVITE MODE — student joining via shared link
+    // Hide the default UI, show the simple invite UI
+    $('landing-default').style.display = 'none';
+    $('landing-invite').style.display  = 'block';
+    $('invite-room-label').textContent = 'Room: ' + urlRoom;
+    _myRole = 'student'; // always student when joining via invite
+    _roomId = urlRoom;
+    _className = 'Class';
+
+    $('btn-join-invite').addEventListener('click',()=>{
+      const name = ($('name-input-invite').value||'').trim();
+      if(!name){ showToast('Please enter your name'); $('name-input-invite').focus(); return; }
+      _myName = name;
+      goToPreJoin(false);
+    });
+    $('name-input-invite').addEventListener('keydown',e=>{
+      if(e.key==='Enter') $('btn-join-invite').click();
+    });
+    return; // don't wire up the default landing buttons
+  }
+
+  // ── DEFAULT MODE — create or manual join ──
+  document.querySelectorAll('.role-card').forEach(card=>{
+    card.addEventListener('click',()=>{
+      document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+      card.classList.add('selected');
+      _myRole = card.dataset.role;
+      $('btn-create-label').textContent = _myRole==='instructor'
+        ? '🚀 Create Class Room' : '📚 Create Study Room';
+    });
+  });
+
+  $('btn-create-room').addEventListener('click',()=>{
+    const name=$('name-input').value.trim();
+    if(!name){ showToast('Please enter your name'); $('name-input').focus(); return; }
+    _myName    = name;
+    _roomId    = uid();
+    _className = _myRole==='instructor' ? `${name}'s Class` : 'Study Room';
+    goToPreJoin(true);
+  });
+
+  $('btn-join-room').addEventListener('click',()=>{
+    const name=$('name-input').value.trim();
+    if(!name){ showToast('Please enter your name'); $('name-input').focus(); return; }
+    let rv = $('join-room-input').value.trim();
+    if(!rv){ showToast('Please enter a room ID or link'); return; }
+    try{
+      const u=new URL(rv);
+      rv = u.searchParams.get('r')||u.searchParams.get('room')||u.pathname.split('/').pop()||rv;
+    }catch{}
+    _myName    = name;
+    _roomId    = rv;
+    _className = 'Joined Class';
+    goToPreJoin(false);
+  });
+
+  $('name-input').addEventListener('keydown',e=>{
+    if(e.key==='Enter') $('btn-create-room').click();
+  });
+})();
+
+/* ══════════════════════════════════════════════════════
+   SCREEN 2 — PRE-JOIN LOBBY
+══════════════════════════════════════════════════════ */
+let _prejoinListenersAttached = false;
+
+async function goToPreJoin(creating){
+  showScreen('prejoin');
+
+  $('prejoin-title').textContent    = creating ? 'Set up your class' : 'Ready to join?';
+  $('prejoin-class-name').textContent = creating ? '✨ New Class Room' : `Joining: ${_roomId}`;
+  $('prejoin-name-display').textContent = _myName;
+  $('prejoin-role-badge').textContent   = _myRole==='instructor'?'🎓 Instructor':'👤 Student';
+  $('prejoin-role-badge').style.background = _myRole==='instructor'
+    ?'rgba(10,186,181,.15)':'rgba(255,255,255,.06)';
+  $('prejoin-room-id').textContent = _roomId;
+  $('preview-avatar-name').textContent   = _myName;
+  $('preview-avatar-circle').textContent = (_myName[0]||'?').toUpperCase();
+
+  // Enumerate devices without blocking
+  try{
+    const devs = await navigator.mediaDevices.enumerateDevices();
+    populateDevices(devs);
+    if(devs.every(d=>!d.label)){
+      // No labels yet — request permission in background
+      navigator.mediaDevices.getUserMedia({audio:true,video:true})
+        .then(()=>navigator.mediaDevices.enumerateDevices().then(populateDevices))
+        .catch(()=>navigator.mediaDevices.getUserMedia({audio:true})
+          .then(()=>navigator.mediaDevices.enumerateDevices().then(populateDevices))
+          .catch(()=>{}));
+    }
+  }catch(e){ console.warn('enumerateDevices failed',e); }
+
+  await startPreview();
+  updatePreviewState();
+
+  // Wire pre-join events ONCE only
+  if(!_prejoinListenersAttached){
+    _prejoinListenersAttached = true;
+
+    $('toggle-mic-pre').addEventListener('click',()=>{ _micOn=!_micOn; updatePreviewState(); });
+    $('toggle-cam-pre').addEventListener('click',()=>{ _camOn=!_camOn; updatePreviewState(); });
+
+    $('test-speaker').addEventListener('click',()=>{
+      try{
+        const ctx=new AudioContext();
+        const o=ctx.createOscillator(), g=ctx.createGain();
+        o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.25,ctx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.6);
+        o.frequency.value=440; o.start(); o.stop(ctx.currentTime+0.6);
+        showToast('🔊 Speaker test tone played');
+      }catch{ showToast('Speaker test unavailable'); }
+    });
+
+    $('btn-enter-meet').addEventListener('click', enterMeeting);
+  }
+}
+
+function populateDevices(devices){
+  const mics=devices.filter(d=>d.kind==='audioinput');
+  const cams=devices.filter(d=>d.kind==='videoinput');
+  const spks=devices.filter(d=>d.kind==='audiooutput');
+  for(const [id,list,fb] of [['sel-mic',mics,'Default microphone'],['sel-cam',cams,'Default camera'],['sel-spk',spks,'Default speaker']]){
+    const sel=$(id); sel.innerHTML='';
+    const items = list.length ? list : [{deviceId:'',label:fb}];
+    items.forEach((d,i)=>{
+      const o=document.createElement('option');
+      o.value=d.deviceId; o.textContent=d.label||`Device ${i+1}`;
+      sel.appendChild(o);
+    });
+  }
+}
+
+async function startPreview(){
+  if(_previewStream){ _previewStream.getTracks().forEach(t=>t.stop()); _previewStream=null; }
+  const aConst={
+    echoCancellation:true,
+    noiseSuppression:true,
+    autoGainControl:true,
+    // Chrome-specific: suppress playback from being re-captured by mic
+    suppressLocalAudioPlayback:true,
+  };
+  const vConst={width:{ideal:1280},height:{ideal:720},facingMode:'user'};
+
+  // Progressive fallback: cam+mic → mic-only → cam-only → nothing
+  try{
+    _previewStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:vConst});
+  }catch{
+    try{
+      _previewStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:false});
+      _camOn=false; showDeviceWarning('camera');
+    }catch{
+      try{
+        _previewStream=await navigator.mediaDevices.getUserMedia({audio:false,video:vConst});
+        _micOn=false; showDeviceWarning('microphone');
+      }catch{
+        _micOn=false; _camOn=false; _previewStream=null; showDeviceWarning('both');
+      }
+    }
+  }
+  if(_previewStream){
+    const v=$('preview-video');
+    v.srcObject=_previewStream; v.play().catch(()=>{});
+  }
+}
+
+function showDeviceWarning(which){
+  const msgs={
+    camera:'📷 Camera not available — joining with audio only',
+    microphone:'🎤 Microphone blocked — joining with video only',
+    both:'⚠️ No camera or mic — joining as view-only'
+  };
+  const el=$('device-warning');
+  if(el){ el.textContent=msgs[which]; el.style.display='flex'; }
+}
+
+function updatePreviewState(){
+  const micBtn=$('toggle-mic-pre'), camBtn=$('toggle-cam-pre');
+  micBtn.classList.toggle('off',!_micOn);
+  camBtn.classList.toggle('off',!_camOn);
+
+  micBtn.innerHTML=_micOn
+    ?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`
+    :`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>`;
+
+  camBtn.innerHTML=_camOn
+    ?`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>`
+    :`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="1" y1="1" x2="23" y2="23"/><path d="M21 21H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h3m3-3h6l2 3h4a2 2 0 0 1 2 2v9.34"/><polygon points="23 7 16 12 23 17 23 7"/></svg>`;
+
+  if(_previewStream){
+    _previewStream.getAudioTracks().forEach(t=>t.enabled=_micOn);
+    _previewStream.getVideoTracks().forEach(t=>t.enabled=_camOn);
+  }
+  const v=$('preview-video'), av=$('preview-avatar'), lbl=$('preview-cam-label');
+  v.style.display   = _camOn&&_previewStream?.getVideoTracks().length?'block':'none';
+  av.style.display  = (v.style.display==='none')?'flex':'none';
+  if(lbl) lbl.style.display = (v.style.display==='none')?'block':'none';
+
+  const mc=$('mic-state-chip'), cc=$('cam-state-chip');
+  if(mc){ mc.style.color=_micOn?'var(--green)':'var(--red)'; mc.childNodes[mc.childNodes.length-1].textContent=_micOn?' Mic On':' Mic Off'; }
+  if(cc){ cc.style.color=_camOn?'var(--green)':'var(--red)'; cc.childNodes[cc.childNodes.length-1].textContent=_camOn?' Cam On':' Cam Off'; }
+}
+
+/* ══════════════════════════════════════════════════════
+   ENTER MEETING
+══════════════════════════════════════════════════════ */
+async function enterMeeting(){
+  const btn=$('btn-enter-meet');
+  btn.disabled=true; btn.textContent='Connecting…';
+
+  // Build final stream — graceful degradation, NEVER blocks entry
+  const camId=$('sel-cam').value, micId=$('sel-mic').value;
+  const aConst=Object.assign({echoCancellation:true,noiseSuppression:true,autoGainControl:true,suppressLocalAudioPlayback:true},
+    micId?{deviceId:{exact:micId}}:{});
+  const vConst=Object.assign({width:{ideal:1280},height:{ideal:720}},
+    camId?{deviceId:{exact:camId}}:{});
+
+  if(_camOn&&_micOn){
+    try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:vConst}); }
+    catch{ try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:false}); _camOn=false; }
+    catch{ try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:false,video:vConst}); _micOn=false; }
+    catch{ _localStream=null; _camOn=false; _micOn=false; } } }
+  } else if(_micOn){
+    try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:false}); }
+    catch{ _localStream=null; _micOn=false; }
+  } else if(_camOn){
+    try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:false,video:vConst}); }
+    catch{ _localStream=null; _camOn=false; }
+  }
+
+  if(_localStream){
+    _localStream.getAudioTracks().forEach(t=>t.enabled=_micOn);
+    _localStream.getVideoTracks().forEach(t=>t.enabled=_camOn);
+  }
+
+  // Stop preview
+  if(_previewStream){ _previewStream.getTracks().forEach(t=>t.stop()); _previewStream=null; }
+
+  showScreen('meet');
+  initMeetingUI();
+  connectSignaling();
+
+  btn.disabled=false; btn.textContent='Join Class Now';
+}
+
+/* ══════════════════════════════════════════════════════
+   MEETING UI — wired ONCE
+══════════════════════════════════════════════════════ */
+let _meetListenersAttached = false;
+
+function initMeetingUI(){
+  $('meet-class-display').textContent = _className;
+
+  const inviteLink = `${location.origin}${location.pathname}?r=${_roomId}`;
+  $('info-room-id').textContent    = _roomId;
+  $('info-invite-link').textContent= inviteLink;
+
+  // Timer
+  if(_timerIv) clearInterval(_timerIv);
+  _sessionStart=Date.now();
+  _timerIv=setInterval(()=>{
+    $('meet-timer').textContent=fmtDur(Math.floor((Date.now()-_sessionStart)/1000));
+  },1000);
+
+  // Render initial local tile
+  patchVideoGrid();
+
+  // Add instructor to their own attendance immediately (before WS responds)
+  // Use 'self' as placeholder peerId — replaced when joined arrives
+  if(!_students.has('self')){
+    addToAttendance('self', _myName, _myRole, true);
+  }
+  renderAttendance();
+
+  // Show instructor controls immediately if role is known
+  updateInstructorUI();
+
+  if(_meetListenersAttached) return;
+  _meetListenersAttached=true;
+
+  // Controls
+  $('ctrl-mic')   .addEventListener('click',toggleMic);
+  $('ctrl-cam')   .addEventListener('click',toggleCam);
+  $('ctrl-screen').addEventListener('click',toggleScreen);
+  $('ctrl-hand')  .addEventListener('click',toggleHand);
+  $('ctrl-end')   .addEventListener('click',leaveRoom);
+  $('ctrl-request-screen')?.addEventListener('click', ()=>{
+    // If the student is currently sharing, this button stops the share.
+    // If not sharing, it requests permission from the instructor.
+    if(_activeScreenSharer==='local' && _activeScreenStream){
+      stopStudentScreenShare();
+    } else {
+      requestScreenShare();
+    }
+  });
+  $('screen-req-approve')  ?.addEventListener('click', approveScreenShare);
+  $('screen-req-deny')     ?.addEventListener('click', denyScreenShare);
+
+  // Copy invite
+  $('btn-copy-invite').addEventListener('click',()=>{
+    const lnk=`${location.origin}${location.pathname}?r=${_roomId}`;
+    copyText(lnk);
+  });
+  $('btn-copy-link-info').addEventListener('click',()=>{
+    const lnk=`${location.origin}${location.pathname}?r=${_roomId}`;
+    copyText(lnk);
+  });
+
+  // Right sidebar tabs (desktop)
+  document.querySelectorAll('.right-tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelectorAll('.right-tab').forEach(t=>t.classList.remove('active'));
+      document.querySelectorAll('.right-panel').forEach(p=>p.classList.remove('active'));
+      tab.classList.add('active');
+      $('panel-'+tab.dataset.panel).classList.add('active');
+      if(tab.dataset.panel==='chat') clearChatBadge();
+    });
+  });
+
+  // Mobile bottom drawer — initialised every session (not guarded by _meetListenersAttached)
+  initDrawer();
+
+  // Instructor tools
+  $('instr-take-attend')?.addEventListener('click',markAllPresent);
+  $('instr-mute-all')   ?.addEventListener('click',muteAllStudents);
+  $('instr-announce')   ?.addEventListener('click',()=>$('modal-announce').classList.add('visible'));
+  $('instr-poll')       ?.addEventListener('click',()=>$('modal-poll').classList.add('visible'));
+  $('instr-end-class')  ?.addEventListener('click',endClassForAll);
+  $('btn-send-announce')?.addEventListener('click',sendAnnouncement);
+  $('btn-launch-poll')  ?.addEventListener('click',launchPoll);
+
+  // Chat
+  $('chat-send').addEventListener('click',sendChat);
+  $('chat-input').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); sendChat(); }
+    // Shift+Enter: newline is inserted by default — just trigger auto-resize
+  });
+  // Auto-resize textarea as user types
+  $('chat-input').addEventListener('input',()=>{
+    const ta=$('chat-input');
+    ta.style.height='';           // reset to measure natural scrollHeight
+    const maxH=120;
+    const newH=Math.min(ta.scrollHeight, maxH);
+    ta.style.height=newH+'px';
+    // Toggle scrollbar class when at max
+    if(ta.scrollHeight>maxH){
+      ta.style.overflowY='auto';
+      ta.classList.add('overflow');
+    } else {
+      ta.style.overflowY='hidden';
+      ta.classList.remove('overflow');
+    }
+  });
+
+  // Export
+  $('btn-export-csv').addEventListener('click',exportAttendance);
+
+  // Close announce toast
+  const at=$('announce-toast');
+  if(at) at.addEventListener('click',()=>at.classList.remove('visible'));
+}
+
+function updateInstructorUI(){
+  const isInstr = _myRole==='instructor';
+  const ic=$('instr-controls');
+  if(ic) ic.style.display = isInstr ? 'block' : 'none';
+  // Instructor: no hand raise; student: no hand raise button removed
+  const handBtn=$('ctrl-hand');
+  if(handBtn) handBtn.style.display = isInstr ? 'none' : 'flex';
+  // CSV export — instructor only
+  const csvBtn=$('btn-export-csv');
+  if(csvBtn) csvBtn.style.display = isInstr ? 'inline-flex' : 'none';
+  // Screen share — instructor only; students get a "Request" button instead
+  const scrBtn=$('ctrl-screen');
+  if(scrBtn) scrBtn.style.display = isInstr ? 'flex' : 'none';
+  const reqBtn=$('ctrl-request-screen');
+  if(reqBtn) reqBtn.style.display = isInstr ? 'none' : 'flex';
+}
+
+/* ══════════════════════════════════════════════════════
+   VIDEO GRID — patch DOM, never wipe/rebuild existing cells
+══════════════════════════════════════════════════════ */
+function patchVideoGrid(){
+  const grid=$('video-grid');
+
+  // Build desired peer list
+  const peers=[{id:'local',stream:_localStream||null,name:_myName,role:_myRole,
+    muted:!_micOn,camOff:!_camOn,hand:_handUp,local:true}];
+  // Only render tiles for peers with a live or still-connecting PC
+  // (skip failed/closed to prevent ghost tiles)
+  for(const pid of Object.keys(_peerConns)){
+    const pcState=_peerConns[pid]?.connectionState;
+    if(pcState==='failed'||pcState==='closed') continue;
+    peers.push({
+      id:pid,
+      stream:_peerStreams[pid]||null,
+      name:_peerNames[pid]||'Peer',
+      role:_peerRoles[pid]||'student',
+      muted:!!_peerMuted[pid],
+      camOff:!!_peerCamOff[pid],
+      hand:!!_peerHands[pid],
+      local:false
+    });
+  }
+
+  // Remove cells that no longer exist
+  const wantedIds=new Set(peers.map(p=>'vcell-'+p.id));
+  grid.querySelectorAll('.vid-cell').forEach(c=>{
+    if(!wantedIds.has(c.id)) c.remove();
+  });
+
+  // Grid columns
+  const n=peers.length;
+  const cols=n<=1?1:n<=2?2:n<=4?2:n<=6?3:Math.ceil(Math.sqrt(n));
+  grid.style.gridTemplateColumns=`repeat(${cols},1fr)`;
+
+  // Upsert each cell
+  peers.forEach(p=>{
+    const cellId='vcell-'+p.id;
+    let cell=document.getElementById(cellId);
+    const hasVideo=p.stream&&p.stream.getVideoTracks().some(t=>t.readyState!=='ended');
+    const showVideo=hasVideo&&!p.camOff;
+
+    if(!cell){
+      // Create fresh cell
+      cell=document.createElement('div');
+      cell.className='vid-cell'+(p.local?' local':'');
+      cell.id=cellId;
+      grid.appendChild(cell);
+    }
+
+    // Sync video element
+    let vid=cell.querySelector('video');
+    let ov=cell.querySelector('.vid-cell-overlay');
+
+    if(showVideo){
+      if(!vid){
+        vid=document.createElement('video');
+        vid.autoplay=true; vid.playsInline=true;
+        vid.muted=true; // ALL video elements muted — audio handled by <audio> elements
+        cell.prepend(vid);
+      }
+      if(vid.srcObject!==p.stream) vid.srcObject=p.stream;
+      vid.style.display='block';
+      if(ov) ov.style.display='none';
+    } else {
+      if(vid) vid.style.display='none';
+      if(!ov){
+        ov=document.createElement('div');
+        ov.className='vid-cell-overlay';
+        const av=document.createElement('div');
+        av.className='vid-avatar';
+        ov.appendChild(av);
+        cell.appendChild(ov);
+      }
+      ov.style.display='flex';
+      const av=ov.querySelector('.vid-avatar');
+      if(av) av.textContent=(p.name[0]||'?').toUpperCase();
+    }
+
+    // Label bar
+    let lbl=cell.querySelector('.vid-label');
+    if(!lbl){
+      lbl=document.createElement('div');
+      lbl.className='vid-label';
+      lbl.innerHTML=`<span class="vid-name"></span><span class="vid-muted-icon" style="display:none"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg></span>`;
+      cell.appendChild(lbl);
+    }
+    lbl.querySelector('.vid-name').textContent=(p.local?'You':p.name)+(p.hand?' ✋':'');
+    lbl.querySelector('.vid-muted-icon').style.display=p.muted?'flex':'none';
+
+    // Role badge
+    let rb=cell.querySelector('.vid-role-badge');
+    if(p.role==='instructor'){
+      if(!rb){ rb=document.createElement('div'); rb.className='vid-role-badge'; cell.appendChild(rb); }
+      rb.textContent='🎓 Host';
+    } else if(rb){ rb.remove(); }
+  });
+
+  updatePeerCount();
+}
+
+/* ══════════════════════════════════════════════════════
+   CONTROLS
+══════════════════════════════════════════════════════ */
+function toggleMic(){
+  // Instructor has force-muted this client — block any unmute attempt
+  if(_myForceMuted && !_micOn){
+    // Student tried to unmute while force-muted: re-enforce lock, show feedback
+    showToast('🔇 You have been muted by the instructor');
+    // Ensure mic track stays disabled (defensive)
+    _localStream?.getAudioTracks().forEach(t=>{ t.enabled=false; });
+    return;
+  }
+  _micOn=!_micOn;
+  // Only affect local microphone track — never touch remote <audio> elements
+  _localStream?.getAudioTracks().forEach(t=>t.enabled=_micOn);
+  const btn=$('ctrl-mic');
+  btn.classList.toggle('off',!_micOn);
+  btn.querySelector('span').textContent=_micOn?'Mute':'Unmute';
+  btn.title=_micOn?'Mute microphone':'Unmute microphone';
+  // Sync mic icon in button
+  btn.querySelector('svg').replaceWith(micSVG(!_micOn));
+  broadcastMeta();
+  patchVideoGrid();
+}
+
+function toggleCam(){
+  _camOn=!_camOn;
+  _localStream?.getVideoTracks().forEach(t=>t.enabled=_camOn);
+  const btn=$('ctrl-cam');
+  btn.classList.toggle('off',!_camOn);
+  btn.querySelector('span').textContent=_camOn?'Camera':'Cam Off';
+  broadcastMeta();
+  patchVideoGrid();
+}
+
+// Track ID being screen-shared (used to restore camera on stop)
+let _screenSenderId = null;
+// True when the instructor has force-muted this client.
+// While true, the student CANNOT unmute themselves.
+let _myForceMuted = false;
+// Saved camera track so we can restore it after screen share stops
+let _savedCamTrack  = null;
+
+async function toggleScreen(){
+  if(_screenSharing){
+    // ── STOP sharing ──────────────────────────────────────────────────────
+    _screenStream?.getTracks().forEach(t=>t.stop());
+    _screenStream=null; _screenSharing=false;
+
+    // Remove the dedicated screen sender from every peer connection
+    for(const pc of Object.values(_peerConns)){
+      const sender=pc.getSenders().find(s=>s.track?.id===_screenSenderId);
+      if(sender) try{ pc.removeTrack(sender); }catch(e){}
+    }
+    _screenSenderId=null; _savedCamTrack=null;
+    _activeScreenTrack=null; _activeScreenStream=null; _activeScreenSharer=null;
+    publishScreenShareState(false);
+
+    // Update UI
+    $('ctrl-screen').classList.remove('off');
+    $('ctrl-screen').querySelector('span').textContent='Share';
+    $('screenshare-banner').classList.remove('visible');
+    hideSpotlight();
+
+    // Tell everyone to hide spotlight
+    broadcastData({type:'edu-screen-stop', sharerPeerId:_myPeerId});
+
+  } else {
+    // ── START sharing ─────────────────────────────────────────────────────
+    let stream;
+    try{
+      stream=await navigator.mediaDevices.getDisplayMedia({
+        video:{frameRate:{ideal:30},displaySurface:'monitor'},
+        audio:false   // keep audio simple — avoids codec negotiation issues
+      });
+    }catch(e){
+      if(e.name!=='NotAllowedError') showToast('Screen share cancelled');
+      return;
+    }
+
+    _screenStream=stream; _screenSharing=true;
+    const scrTrack=stream.getVideoTracks()[0];
+    _screenSenderId=scrTrack.id;
+
+    // ── FIX: populate _activeScreenTrack so createPC gives late joiners this track
+    try{ scrTrack.contentHint='detail'; }catch{}  // helps ontrack identify it as screen
+    _activeScreenTrack  = scrTrack;
+    _activeScreenStream = stream;
+    _activeScreenSharer = 'local';
+    publishScreenShareState(true, scrTrack, stream);
+    console.log('[ScreenShare] Active screen track set:', scrTrack.id.slice(0,8));
+
+    // Save the camera track so we can restore it later
+    _savedCamTrack=_localStream?.getVideoTracks()[0]||null;
+
+    // ── replaceTrack on every peer connection ─────────────────────────────
+    // replaceTrack() swaps the media on an EXISTING sender — no renegotiation,
+    // no new offer/answer needed. The track arrives at the student immediately.
+    // If the instructor has no camera sender (cam was off), addTrack + manual
+    // renegotiation via onnegotiationneeded is used as fallback.
+    for(const [pid, pc] of Object.entries(_peerConns)){
+      const videoSender=pc.getSenders().find(s=>s.track?.kind==='video');
+      // After removeTrack (on screen-share stop), sender.track becomes null
+      // but the transceiver remains. getSenders().find(s=>s.track?.kind) misses
+      // null-track senders, causing addTrack on re-share → duplicate video sender.
+      // Check getTransceivers() as fallback to find that null-track video sender.
+      const nullVideoSender = !videoSender
+        ? pc.getSenders().find(s=>s.track===null&&
+            pc.getTransceivers().find(t=>t.sender===s&&t.mid!==null))
+        : null;
+      const effectiveSender = videoSender || nullVideoSender;
+      if(effectiveSender){
+        await effectiveSender.replaceTrack(scrTrack).catch(e=>{
+          console.warn('[edumeet] replaceTrack failed:',e.message);
+        });
+      } else {
+        // No video transceiver at all (camera never enabled)
+        pc.addTrack(scrTrack, stream);
+        _triggerRenegotiation(pc, pid);
+      }
+    }
+
+    // Update instructor UI
+    $('ctrl-screen').classList.add('off');
+    $('ctrl-screen').querySelector('span').textContent='Stop Share';
+    $('screenshare-banner').classList.add('visible');
+    showSpotlight(stream, 'You are sharing your screen');
+
+    // Tell students to show spotlight
+    broadcastData({type:'edu-screen-start',sharer:_myName,sharerPeerId:_myPeerId,
+      streamId:stream.id,trackId:scrTrack.id});
+
+    // Browser "Stop sharing" button
+    scrTrack.addEventListener('ended',()=>{ if(_screenSharing) toggleScreen(); });
+  }
+}
+
+// Only used when instructor had NO camera and needs to add a brand-new video sender.
+// replaceTrack() handles the normal case with no renegotiation.
+async function _renegotiate(pc, peerId){
+  try{
+    // Wait for stable signaling state before creating a new offer
+    if(pc.signalingState!=='stable'){
+      await new Promise(res=>{
+        const iv=setInterval(()=>{
+          if(pc.signalingState==='stable'){ clearInterval(iv); res(); }
+        },80);
+        setTimeout(()=>{ clearInterval(iv); res(); },4000);
+      });
+    }
+    if(pc.connectionState==='closed'||pc.connectionState==='failed') return;
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    wsSend({type:'offer', to:peerId, sdp:pc.localDescription});
+  }catch(e){
+    console.warn('[edumeet] _renegotiate failed for',peerId?.slice(0,6),e.message);
+  }
+}
+// Alias for any legacy callers
+const _triggerRenegotiation = _renegotiate;
+
+// Show the screen spotlight — hides tile grid, shows full-area screen video
+function showSpotlight(stream, label){
+  const el=$('screen-spotlight');
+  const vid=$('screen-spotlight-video');
+  const wrap=document.querySelector('.video-grid-wrap');
+  const lbl=$('screen-spotlight-label');
+  if(!el||!vid) return;
+
+  // Clone the stream into a new MediaStream so the spotlight video element
+  // is independent from the grid tile's video element (both can play the same tracks)
+  const spotStream=new MediaStream(stream.getTracks());
+  vid.srcObject=spotStream;
+  // Mute only for REMOTE screen share (to avoid echo from playing the remote peer's audio twice).
+  // For the instructor's OWN share, keep unmuted so they can hear system audio.
+  vid.muted = !_screenSharing; // _screenSharing=true means this is the local/instructor share
+  vid.play().catch(()=>{});
+
+  if(lbl) lbl.textContent=label||'Screen sharing active';
+  el.classList.add('visible');
+  if(wrap) wrap.classList.add('screen-active');
+}
+function hideSpotlight(){
+  const el=$('screen-spotlight');
+  const vid=$('screen-spotlight-video');
+  const wrap=document.querySelector('.video-grid-wrap');
+  if(!el) return;
+  el.classList.remove('visible');
+  if(wrap) wrap.classList.remove('screen-active');
+  if(vid){ vid.pause(); vid.srcObject=null; }
+}
+
+function toggleHand(){
+  _handUp=!_handUp;
+  $('ctrl-hand').classList.toggle('off',_handUp);
+  $('ctrl-hand').querySelector('span').textContent=_handUp?'Lower ✋':'Hand';
+  broadcastMeta();
+  patchVideoGrid();
+  if(_handUp) showToast('✋ Hand raised — instructor can see you');
+}
+
+// SVG helpers for in-button icons
+function micSVG(muted){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('width','18'); svg.setAttribute('height','18');
+  svg.setAttribute('viewBox','0 0 24 24');
+  svg.setAttribute('fill','none'); svg.setAttribute('stroke','currentColor'); svg.setAttribute('stroke-width','2');
+  svg.innerHTML=muted
+    ?'<line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/><path d="M17 16.95A7 7 0 0 1 5 12v-2m14 0v2a7 7 0 0 1-.11 1.23"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>'
+    :'<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>';
+  return svg;
+}
+
+/* ══════════════════════════════════════════════════════
+   ATTENDANCE
+══════════════════════════════════════════════════════ */
+function addToAttendance(peerId, name, role, present){
+  if(_students.has(peerId)){
+    // Update existing entry — mark as present again (covers rejoin after refresh)
+    const s = _students.get(peerId);
+    s.present = !!present;
+    s.leftAt  = null;    // clear left time — they're back
+    if(name) s.name = name;
+    if(role) s.role = role;
+  } else {
+    _students.set(peerId, {name, role, joinedAt:Date.now(), present:!!present, leftAt:null});
+  }
+}
+// ── Instructor kick & ban ─────────────────────────────────────────────────
+// _bannedPeers: Set of peerIds kicked by instructor this session.
+// Banned peers receive edu-kicked and cannot rejoin (server enforces nothing here —
+// we prevent rejoin by sending edu-ban-check on every peer_joined, and the
+// banned peer's client calls leaveRoom immediately on receiving edu-kicked).
+const _bannedPeers = new Set();
+
+function kickOrUnban(peerId, name){
+  if(_bannedPeers.has(peerId)){
+    // Full unban — clear from ban set AND remove stale name mapping
+    // so checkBanned name-match does not re-block them
+    _bannedPeers.delete(peerId);
+    // Clear the stale peerId from _peerNames so it won't match by name
+    delete _peerNames[peerId];
+    delete _peerRoles[peerId];
+    // Mark the attendance entry as unbanned
+    const s = _students.get(peerId);
+    if(s) s.kicked = false;
+    renderAttendance();
+    showToast(`✅ ${name||'Student'} unbanned — they can now rejoin`);
+  } else {
+    // Kick and ban
+    if(!confirm(`Remove ${name||'this student'} from the class? They won't be able to rejoin unless you unban them.`)) return;
+    _bannedPeers.add(peerId);
+    // Tell the student they're kicked
+    dcSend(peerId, {type:'edu-kicked', by:_myName});
+    // Disconnect after short delay so the message reaches them
+    setTimeout(()=>{
+      cleanupPeer(peerId);
+      const s=_students.get(peerId);
+      if(s){ s.present=false; s.leftAt=Date.now(); s.kicked=true; }
+      renderAttendance();
+      patchVideoGrid();
+      showToast(`🚫 ${name||'Student'} removed`);
+    }, 600);
+  }
+}
+
+// When a new peer joins, check if they're banned (matched by name since peerId changes on refresh)
+function checkBanned(peerId, name){
+  // Direct peerId match
+  if(_bannedPeers.has(peerId)) return true;
+  // Name match — only against peerIds that are STILL in the ban set
+  // (after unban, their peerId is removed from _bannedPeers so this won't fire)
+  for(const bannedId of _bannedPeers){
+    const bannedName = _peerNames[bannedId];
+    if(bannedName && bannedName === name) return true;
+  }
+  return false;
+}
+
+// ── Instructor force-mute: peerId → bool ──────────────────────────────────
+// Tracks which students the instructor has force-muted.
+// This is a server-of-truth on the instructor's side; students enforce locally.
+const _peerForceMuted = {};
+
+function muteStudent(peerId, mute){
+  _peerForceMuted[peerId] = mute;
+  // Send direct command to the specific student
+  dcSend(peerId, {type:'edu-force-mute', mute, by:_myName});
+  renderAttendance();
+  const name=_peerNames[peerId]||'Student';
+  showToast(mute ? `🔇 ${name} muted` : `🔈 ${name} unmuted`);
+}
+
+function muteAllStudents(){
+  let count=0;
+  for(const [pid, s] of _students.entries()){
+    if(s.role==='instructor'||pid===_myPeerId) continue;
+    if(s.present){
+      _peerForceMuted[pid]=true;
+      dcSend(pid, {type:'edu-force-mute', mute:true, by:_myName});
+      count++;
+    }
+  }
+  renderAttendance();
+  showToast(`🔇 All ${count} student${count!==1?'s':''} muted`);
+}
+
+function markAllPresent(){
+  _students.forEach(s=>s.present=true);
+  renderAttendance();
+  showToast('✅ All participants marked present');
+  broadcastData({type:'edu-mark-all-present'});
+}
+function renderAttendance(){
+  const list=$('student-list');
+  let present=0;
+  list.innerHTML='';
+
+  // Update raised-hands panel (instructor only)
+  if(_myRole==='instructor'){
+    const raised=[..._students.entries()].filter(([pid])=>_peerHands[pid]||(_myPeerId===pid&&_handUp));
+    const section=$('raised-hands-section');
+    const handslist=$('raised-hands-list');
+    const count=$('raised-hands-count');
+    if(section&&handslist&&count){
+      count.textContent=raised.length;
+      section.style.display=raised.length?'block':'none';
+      handslist.innerHTML='';
+      raised.forEach(([pid,s])=>{
+        const row=document.createElement('div');
+        row.style.cssText='display:flex;align-items:center;gap:6px;font-size:.78rem;';
+        row.innerHTML=`<span style="font-size:.9rem;">✋</span><span style="font-weight:600;">${escHtml(s.name)}</span>`;
+        handslist.appendChild(row);
+      });
+    }
+  }
+
+  _students.forEach((s,pid)=>{
+    if(s.present) present++;
+    const item=document.createElement('div');
+    item.className='student-item';
+    const av=document.createElement('div');
+    av.className='student-avatar';
+    av.textContent=(s.name[0]||'?').toUpperCase();
+    const info=document.createElement('div');
+    info.className='student-info';
+    const leftStr=s.leftAt?` · Left ${fmtTime(s.leftAt)}`:'';
+    info.innerHTML=`<div class="student-name">${escHtml(s.name)}${s.role==='instructor'?' 🎓':''}</div><div class="student-joined">Joined ${fmtTime(s.joinedAt)}${leftStr}</div>`;
+    const status=document.createElement('div');
+    status.className='student-status '+(s.role==='instructor'?'instructor':s.present?'present':'absent');
+    status.innerHTML=s.role==='instructor'
+      ?`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`
+      :s.present
+      ?`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--green)" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+      :`<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--tx4)" stroke-width="2"><circle cx="12" cy="12" r="9"/></svg>`;
+    // Instructor gets a per-student mute button (not shown for self or instructor role)
+    if(_myRole==='instructor' && s.role!=='instructor'){
+      // Mute button (only when present)
+      const muteBtn=document.createElement('button');
+      const isMuted=_peerForceMuted[pid];
+      muteBtn.className='student-mute-btn'+(isMuted?' is-muted':'');
+      muteBtn.title=isMuted?'Unmute student':'Mute student';
+      muteBtn.innerHTML=isMuted
+        ?`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="1" y1="1" x2="23" y2="23"/><path d="M9 9v3a3 3 0 0 0 5.12 2.12M15 9.34V4a3 3 0 0 0-5.94-.6"/></svg>`
+        :`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/></svg>`;
+      if(s.present) muteBtn.addEventListener('click',()=>muteStudent(pid, !isMuted));
+      else muteBtn.style.opacity='.3';
+
+      // Kick button
+      const kickBtn=document.createElement('button');
+      kickBtn.className='student-kick-btn';
+      kickBtn.title=_bannedPeers.has(pid)?'Unban student':'Remove student';
+      kickBtn.innerHTML=_bannedPeers.has(pid)
+        ?`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>`
+        :`<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="17" y1="8" x2="23" y2="14"/><line x1="23" y1="8" x2="17" y2="14"/></svg>`;
+      kickBtn.addEventListener('click',()=>kickOrUnban(pid, s.name));
+      item.append(av,info,muteBtn,kickBtn,status);
+    } else {
+      item.append(av,info,status);
+    }
+    list.appendChild(item);
+  });
+  $('stat-present').textContent=present;
+  $('stat-total').textContent=_students.size;
+  updatePeerCount();
+}
+function updatePeerCount(){
+  const n=_students.size||1;
+  $('peer-count-label').textContent=`${n} participant${n!==1?'s':''}`;
+}
+function exportAttendance(){
+  let csv='Name,Role,Joined At,Present\n';
+  _students.forEach(s=>{
+    csv+=`"${s.name}","${s.role}","${new Date(s.joinedAt).toLocaleString()}","${s.present?'Yes':'No'}"\n`;
+  });
+  /* Prepend UTF-8 BOM (\uFEFF) so Excel detects UTF-8 and renders Arabic
+     names correctly instead of showing garbled characters. */
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`attendance_${_roomId}_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ══════════════════════════════════════════════════════
+   CHAT
+══════════════════════════════════════════════════════ */
+function sendChat(){
+  const input=$('chat-input');
+  const text=input.value.trim();
+  if(!text) return;
+  input.value='';
+  // Reset textarea height after clearing
+  input.style.height='';
+  input.style.overflowY='hidden';
+  input.classList.remove('overflow');
+  appendChat(_myName,text,true);
+  broadcastData({type:'edu-chat',name:_myName,text});
+}
+let _unreadChat=0;
+
+function appendChat(name,text,mine){
+  const msgs=$('chat-msgs');
+  const wrap=document.createElement('div');
+  wrap.className='chat-msg'+(mine?' mine':'');
+  const sender=document.createElement('div');
+  sender.className='chat-msg-sender';
+  sender.textContent=mine?'You':escHtml(name);
+  const bubble=document.createElement('div');
+  bubble.className='chat-msg-bubble';
+  bubble.textContent=text;
+  wrap.append(sender,bubble);
+  msgs.appendChild(wrap);
+  msgs.scrollTop=msgs.scrollHeight;
+  // Show unread badge on mobile chat tab if chat panel not visible
+  if(!mine && !$('panel-chat').classList.contains('active')){
+    _unreadChat++;
+    const badge=$('chat-badge');
+    if(badge){ badge.textContent=_unreadChat; badge.classList.add('visible'); }
+  }
+}
+
+function clearChatBadge(){
+  _unreadChat=0;
+  const badge=$('chat-badge');
+  if(badge){ badge.textContent='0'; badge.classList.remove('visible'); }
+}
+
+/* ══════════════════════════════════════════════════════
+   ANNOUNCEMENTS
+══════════════════════════════════════════════════════ */
+function sendAnnouncement(){
+  const text=$('announce-msg-input').value.trim();
+  if(!text) return;
+  $('announce-msg-input').value='';
+  $('modal-announce').classList.remove('visible');
+  showAnnouncement(_myName,text);
+  broadcastData({type:'edu-announce',name:_myName,text});
+}
+function showAnnouncement(from,text){
+  $('announce-from').textContent=`📢 ${from}`;
+  $('announce-text').textContent=text;
+  const toast=$('announce-toast');
+  toast.classList.add('visible');
+  setTimeout(()=>toast.classList.remove('visible'),7000);
+}
+
+/* ══════════════════════════════════════════════════════
+   POLLS
+══════════════════════════════════════════════════════ */
+function launchPoll(){
+  const q=$('poll-q-input').value.trim();
+  const opts=$('poll-opts-input').value.trim().split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!q||opts.length<2){ showToast('Need a question and at least 2 options'); return; }
+  $('modal-poll').classList.remove('visible');
+  $('poll-q-input').value=''; $('poll-opts-input').value='';
+  _activePoll={question:q,options:opts,results:new Array(opts.length).fill(0)};
+  _myPollVote=null;
+  renderPollVoting(_activePoll);
+  broadcastData({type:'edu-poll-start',question:q,options:opts});
+}
+function renderPollVoting(poll){
+  $('poll-question').textContent='📊 '+poll.question;
+  const opts=$('poll-options'); opts.innerHTML='';
+  poll.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='poll-opt'; btn.textContent=opt;
+    btn.addEventListener('click',()=>{
+      if(_myPollVote!=null) return;
+      _myPollVote=i;
+      opts.querySelectorAll('.poll-opt').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      broadcastData({type:'edu-poll-vote',optionIdx:i,name:_myName});
+      showToast('✅ Vote submitted!');
+    });
+    opts.appendChild(btn);
+  });
+  $('poll-overlay').classList.add('visible');
+}
+function renderPollResults(poll){
+  const total=poll.results.reduce((a,b)=>a+b,0)||1;
+  $('poll-question').textContent='📊 Results: '+poll.question;
+  const opts=$('poll-options'); opts.innerHTML='';
+  poll.options.forEach((opt,i)=>{
+    const pct=Math.round((poll.results[i]/total)*100);
+    const btn=document.createElement('button');
+    btn.className='poll-opt result-bar'; btn.style.cursor='default';
+    const fill=document.createElement('div'); fill.className='poll-opt-fill'; fill.style.width='0%';
+    const txt=document.createElement('div'); txt.className='poll-opt-text';
+    txt.innerHTML=`<span>${escHtml(opt)}</span><span>${pct}% (${poll.results[i]})</span>`;
+    btn.append(fill,txt);
+    opts.appendChild(btn);
+    requestAnimationFrame(()=>{ fill.style.transition='width .5s ease'; fill.style.width=pct+'%'; });
+  });
+  $('poll-overlay').classList.add('visible');
+}
+
+/* ══════════════════════════════════════════════════════
+   MOBILE DRAWER
+══════════════════════════════════════════════════════ */
+let _drawerOpen  = false;
+let _drawerPanel = 'attendance';
+
+function initDrawer(){
+  // Always reset state for a new session
+  _drawerOpen  = false;
+  _drawerPanel = 'attendance';
+
+  const drawer = $('meet-right') || document.querySelector('.meet-right');
+  const mobTabs = document.querySelectorAll('.mobile-tab-btn');
+
+  if(!drawer){ console.warn('[edumeet] meet-right not found'); return; }
+  if(!mobTabs.length){ console.warn('[edumeet] no mobile-tab-btn found'); return; }
+
+  // Wire tab buttons (use event delegation so it's safe to call repeatedly)
+  mobTabs.forEach(btn=>{
+    // Clone to remove any old listeners
+    const fresh = btn.cloneNode(true);
+    btn.parentNode.replaceChild(fresh, btn);
+    fresh.addEventListener('click', ()=>openDrawerPanel(fresh.dataset.panel));
+  });
+
+  // Swipe down to close
+  let _ty = 0;
+  drawer.addEventListener('touchstart', e=>{ _ty = e.touches[0].clientY; }, {passive:true});
+  drawer.addEventListener('touchend', e=>{
+    if(e.changedTouches[0].clientY - _ty > 60) closeDrawer();
+  }, {passive:true});
+
+  // Tap video grid to close
+  const grid = $('video-grid');
+  if(grid){
+    grid.addEventListener('click', ()=>{ if(_drawerOpen) closeDrawer(); });
+  }
+}
+
+function openDrawerPanel(panelName){
+  const drawer = $('meet-right') || document.querySelector('.meet-right');
+  const tabs   = document.querySelectorAll('.mobile-tab-btn');
+
+  // Activate the correct content panel in the sidebar
+  document.querySelectorAll('.right-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.right-tab').forEach(t=>t.classList.remove('active'));
+  $('panel-'+panelName)?.classList.add('active');
+  document.querySelector(`.right-tab[data-panel="${panelName}"]`)?.classList.add('active');
+  if(panelName==='chat') clearChatBadge();
+
+  if(_drawerPanel === panelName && _drawerOpen){
+    closeDrawer();
+  } else {
+    drawer?.classList.add('drawer-open');
+    tabs.forEach(b=>b.classList.remove('active'));
+    document.querySelector(`.mobile-tab-btn[data-panel="${panelName}"]`)?.classList.add('active');
+    _drawerPanel = panelName;
+    _drawerOpen  = true;
+  }
+}
+
+function closeDrawer(){
+  const drawer = $('meet-right') || document.querySelector('.meet-right');
+  drawer?.classList.remove('drawer-open');
+  document.querySelectorAll('.mobile-tab-btn').forEach(b=>b.classList.remove('active'));
+  _drawerOpen = false;
+}
+
+/* ══════════════════════════════════════════════════════
+   LEAVE ROOM / END CLASS
+══════════════════════════════════════════════════════ */
+
+// Instructor only — ends the class for ALL participants
+function endClassForAll(){
+  // Broadcast to every student first (DC must be open)
+  broadcastData({type:'edu-end-class', by:_myName});
+  // Small delay so the message is sent before we tear down the connections
+  setTimeout(()=>leaveRoom(), 300);
+}
+
+function leaveRoom(){
+  clearInterval(_timerIv); _timerIv=null;
+  // Clear session storage — intentional leave should not auto-rejoin
+  sessionStorage.removeItem('edumeet_session');
+  // Tell server we're leaving
+  wsSend({type:'leave'});
+  if(_ws){ _ws.onclose=null; _ws.close(); _ws=null; }
+  // Close all peer connections
+  for(const [pid,pc] of Object.entries(_peerConns)){
+    pc.onconnectionstatechange=null; pc.onicecandidate=null;
+    pc.ontrack=null; pc.ondatachannel=null;
+    pc.close();
+    delete _peerConns[pid]; delete _peerStreams[pid]; delete _peerDCs[pid];
+  }
+  _localStream?.getTracks().forEach(t=>t.stop()); _localStream=null;
+  _screenStream?.getTracks().forEach(t=>t.stop()); _screenStream=null;
+  // ── Full state reset — must be exhaustive to prevent bleed into next session ──
+  Object.keys(_peerNames) .forEach(k=>delete _peerNames[k]);
+  Object.keys(_peerRoles) .forEach(k=>delete _peerRoles[k]);
+  Object.keys(_peerMuted) .forEach(k=>delete _peerMuted[k]);
+  Object.keys(_peerCamOff).forEach(k=>delete _peerCamOff[k]);
+  Object.keys(_peerHands) .forEach(k=>delete _peerHands[k]);
+  Object.keys(_peerDCs)   .forEach(k=>delete _peerDCs[k]);
+  Object.keys(_dcQueues)  .forEach(k=>delete _dcQueues[k]);
+  Object.keys(_audioEls)  .forEach(k=>{ removeRemoteAudio(k); });
+  _students.clear();
+  _chatHistory.length=0;
+  _bannedPeers.clear();          // clear ban list on intentional leave
+  _pendingScreenRequester=null;
+  _screenSharing=false;
+  _activeScreenTrack=null;
+  _activeScreenStream=null;
+  _activeScreenSharer=null;
+  _peerSharing=null;
+  _myForceMuted=false;   // clear force-mute on leave
+  _knownScreenShare=null;
+  Object.keys(_screenStreamIds).forEach(k=>delete _screenStreamIds[k]);
+  Object.keys(_screenTrackIds).forEach(k=>delete _screenTrackIds[k]);
+  Object.keys(_remoteScreenTracks).forEach(k=>delete _remoteScreenTracks[k]);
+  _handUp=false;
+  _micOn=true; _camOn=true;
+  _screenSenderId=null;
+  _savedCamTrack=null;
+  _myPeerId=null;
+  _roomId=null;
+  _unreadChat=0;
+  _meetListenersAttached=false;
+  showScreen('landing');
+  showToast('👋 You left the class');
+}
+
+/* ══════════════════════════════════════════════════════
+   STUDENT SCREEN SHARE REQUEST SYSTEM
+   Student clicks Request → sends edu-screen-request to instructor.
+   Instructor sees toast → Approve sends edu-screen-approved back.
+   Student receives approved → starts getDisplayMedia + shares.
+   Instructor sees the student's screen in spotlight.
+══════════════════════════════════════════════════════ */
+let _pendingScreenRequester = null; // peerId of student waiting for approval
+
+async function requestScreenShare(){
+  // Find instructor — check _students first, then _peerRoles as fallback
+  let instrEntry = [..._students.entries()].find(([pid,s])=>
+    s.role==='instructor' && pid!==_myPeerId && pid!=='self');
+  if(!instrEntry){
+    // Fallback: check _peerRoles (populated from server before DC opens)
+    const instrId = Object.entries(_peerRoles).find(([,r])=>r==='instructor')?.[0];
+    if(instrId) instrEntry=[instrId, _students.get(instrId)||{role:'instructor'}];
+  }
+  if(!instrEntry){
+    showToast('No instructor in the room yet');
+    return;
+  }
+  const instrId=instrEntry[0];
+  broadcastData({type:'edu-screen-request', name:_myName, from:_myPeerId});
+  showToast('📤 Screen share request sent to instructor…');
+  $('ctrl-request-screen').disabled=true;
+  $('ctrl-request-screen').querySelector('span').textContent='Waiting…';
+  setTimeout(()=>{
+    $('ctrl-request-screen').disabled=false;
+    $('ctrl-request-screen').querySelector('span').textContent='Request';
+  }, 30000); // re-enable after 30s if no response
+}
+
+function approveScreenShare(){
+  hideScreenRequestToast();
+  if(!_pendingScreenRequester) return;
+  dcSend(_pendingScreenRequester, {type:'edu-screen-approved', by:_myName});
+  showToast(`✅ Screen share approved for ${_peerNames[_pendingScreenRequester]||'student'}`);
+  _pendingScreenRequester=null;
+}
+
+function denyScreenShare(){
+  hideScreenRequestToast();
+  if(!_pendingScreenRequester) return;
+  dcSend(_pendingScreenRequester, {type:'edu-screen-denied', by:_myName});
+  _pendingScreenRequester=null;
+}
+
+function showScreenRequestToast(name, peerId){
+  _pendingScreenRequester=peerId;
+  $('screen-req-name').textContent=`${name||'A student'} wants to share their screen`;
+  const toast=$('screen-request-toast');
+  toast.classList.add('visible');
+  // Auto-deny after 30 seconds if no action
+  setTimeout(()=>{
+    if(toast.classList.contains('visible')) denyScreenShare();
+  }, 30000);
+}
+
+function hideScreenRequestToast(){
+  $('screen-request-toast')?.classList.remove('visible');
+}
+
+// Called when student clicks "Stop Share" while sharing is active
+function stopStudentScreenShare(){
+  if(!_activeScreenStream) return;
+  // Stop all tracks — this triggers the 'ended' event handler in startStudentScreenShare
+  // which does all the cleanup (DC messages, removeTrack, UI reset)
+  _activeScreenStream.getTracks().forEach(t=>t.stop());
+}
+
+async function startStudentScreenShare(){
+  // Called after instructor approves
+  let stream;
+  try{
+    stream=await navigator.mediaDevices.getDisplayMedia({
+      video:{frameRate:{ideal:30}}, audio:false
+    });
+  }catch(e){
+    showToast('Screen share cancelled');
+    const rb=$('ctrl-request-screen');
+    if(rb){ rb.disabled=false; rb.querySelector('span').textContent='Request'; }
+    return;
+  }
+
+  const scrTrack=stream.getVideoTracks()[0];
+  const scrId=scrTrack.id;
+
+  // Store globally so late joiners get this track in createPC
+  _activeScreenTrack=scrTrack;
+  _activeScreenStream=stream;
+  _activeScreenSharer='local';
+  publishScreenShareState(true, scrTrack, stream);
+
+  // Show in student's own spotlight
+  showSpotlight(stream, 'You are sharing your screen');
+  const rb=$('ctrl-request-screen');
+  if(rb){ rb.querySelector('span').textContent='Stop Share'; rb.classList.add('off'); }
+  $('screenshare-banner').classList.add('visible');
+
+  // Add as dedicated second track + renegotiate (fires ontrack on remote side)
+  for(const [pid, pc] of Object.entries(_peerConns)){
+    const alreadyAdded=pc.getSenders().find(s=>s.track?.id===scrId);
+    if(!alreadyAdded) pc.addTrack(scrTrack, stream);
+    await _renegotiate(pc, pid);
+  }
+
+  // Tell everyone (backup signal with sharer info)
+  broadcastData({type:'edu-screen-start', sharer:_myName, sharerPeerId:_myPeerId,
+    streamId:stream.id, trackId:scrTrack.id});
+
+  scrTrack.addEventListener('ended', async ()=>{
+    stream.getTracks().forEach(t=>t.stop());
+    _activeScreenTrack=null; _activeScreenStream=null; _activeScreenSharer=null;
+    publishScreenShareState(false);
+    hideSpotlight();
+    $('screenshare-banner').classList.remove('visible');
+    const rb=$('ctrl-request-screen');
+    if(rb){ rb.querySelector('span').textContent='Request'; rb.classList.remove('off'); rb.disabled=false; }
+    // Remove the screen sender from all peers
+    for(const pc of Object.values(_peerConns)){
+      const sender=pc.getSenders().find(s=>s.track?.id===scrId);
+      if(sender) try{ pc.removeTrack(sender); }catch{}
+    }
+    broadcastData({type:'edu-screen-stop', sharerPeerId:_myPeerId});
+  });
+}
+
+/* ══════════════════════════════════════════════════════
+   WEBSOCKET SIGNALING
+   Message types sent to server: join / offer / answer / ice-candidate / leave
+   Received from server: joined / peer_joined / peer_left / offer / answer / ice-candidate / error
+   NOTE: 'data' is NOT a server relay type — all app data goes over WebRTC DataChannels
+══════════════════════════════════════════════════════ */
+/* ══════════════════════════════════════════════════════════════════════════
+   WEBRTC ENGINE — production-grade mesh, Google-Meet-style behaviour
+   ─────────────────────────────────────────────────────────────────────────
+   Architecture:
+   • Full mesh: every peer connects directly to every other peer.
+   • Offerer = newcomer (the peer who received the peer list in 'joined').
+   • Answerer = existing peer (receives an offer, reuses its PC).
+   • Screen share: addTrack on existing PCs + renegotiate.
+     – The screen track is tagged with _screenSenderId.
+     – ontrack identifies it via a content-hint flag we set before addTrack.
+     – Late joiners get it in their initial offer (createPC adds it).
+   • Roster sync: every DC.onopen sends a full peer snapshot so any peer
+     that missed earlier peer_joined signals catches up instantly.
+   • handleOffer NEVER recreates a PC if one already exists — it reuses it.
+══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Screen share global state ── */
+let _activeScreenTrack  = null;   // live getDisplayMedia video track
+let _activeScreenStream = null;   // full getDisplayMedia stream
+let _activeScreenSharer = null;   // 'local' when we are sharing
+let _peerSharing        = null;   // peerId of the remote peer sharing
+const _remoteScreenTracks = {};   // peerId → live screen MediaStreamTrack received via ontrack
+
+/* ── Signaling connection ── */
+let _knownScreenShare   = null;   // latest room-level screen share snapshot from signaling
+const _screenStreamIds  = {};     // peerId -> advertised screen MediaStream.id
+const _screenTrackIds   = {};     // peerId -> advertised screen MediaStreamTrack.id
+
+function connectSignaling(){
+  const wsUrl=`${location.protocol==='https:'?'wss':'ws'}://${location.host}/signal`;
+  try{ _ws=new WebSocket(wsUrl); }
+  catch(e){ console.warn('[edumeet] WebSocket failed — demo mode'); enterDemoMode(); return; }
+
+  _ws.onopen=()=>{
+    console.log('[edumeet] ws open — joining',_roomId);
+    wsSend({type:'join',roomId:_roomId,name:_myName,mode:'group',role:_myRole});
+  };
+  _ws.onmessage=e=>{
+    let msg; try{ msg=JSON.parse(e.data); }catch{ return; }
+    handleSignal(msg);
+  };
+  _ws.onerror=e=>console.warn('[edumeet] ws error',e);
+  _ws.onclose=ev=>{
+    console.log('[edumeet] ws closed',ev.code,ev.reason);
+    if(ev.code===1006) enterDemoMode();
+  };
+}
+
+function enterDemoMode(){
+  if(!_myPeerId) _myPeerId='local-'+uid();
+  if(_students.has('self')){
+    const s=_students.get('self'); _students.delete('self');
+    _students.set(_myPeerId, s);
+  } else { addToAttendance(_myPeerId,_myName,_myRole,true); }
+  updateInstructorUI(); renderAttendance(); patchVideoGrid();
+  showToast('📡 Demo mode — share the link once deployed');
+}
+
+function wsSend(obj){
+  if(_ws?.readyState===WebSocket.OPEN) _ws.send(JSON.stringify(obj));
+}
+
+/* ── Signal handler ── */
+function publishScreenShareState(active, track=null, stream=null){
+  wsSend({
+    type: 'media-state',
+    media: 'screenShare',
+    active: !!active,
+    name: _myName,
+    streamId: active ? (stream?.id || null) : null,
+    trackId: active ? (track?.id || null) : null,
+  });
+}
+
+function rememberRemoteScreenShare(share){
+  if(!share?.active || !share.peerId){
+    const previous = _peerSharing;
+    _knownScreenShare = null;
+    _peerSharing = null;
+    Object.keys(_screenStreamIds).forEach(k=>delete _screenStreamIds[k]);
+    Object.keys(_screenTrackIds).forEach(k=>delete _screenTrackIds[k]);
+    if(previous && previous!==_myPeerId){
+      hideSpotlight();
+      patchVideoGrid();
+    }
+    return;
+  }
+
+  _knownScreenShare = share;
+  if(share.peerId !== _myPeerId){
+    _peerSharing = share.peerId;
+    if(share.name) _peerNames[share.peerId] = share.name;
+    if(share.streamId) _screenStreamIds[share.peerId] = share.streamId;
+    if(share.trackId) _screenTrackIds[share.peerId] = share.trackId;
+  }
+}
+
+function applyMediaState(mediaState){
+  rememberRemoteScreenShare(mediaState?.screenShare || null);
+}
+
+function ensureScreenReceiveTransceivers(pc, peerId){
+  if(_peerSharing !== peerId) return false;
+  const videoTransceivers = pc.getTransceivers().filter(t=>
+    t.sender?.track?.kind === 'video' || t.receiver?.track?.kind === 'video');
+  let added = false;
+  while(videoTransceivers.length < 2){
+    videoTransceivers.push(pc.addTransceiver('video', {direction:'recvonly'}));
+    added = true;
+  }
+  return added;
+}
+
+async function handleSignal(msg){
+  switch(msg.type){
+
+    case 'joined':{
+      _myPeerId  = msg.peerId;
+      _iceServers= msg.iceServers?.length ? msg.iceServers : DEFAULT_ICE;
+      console.log('[edumeet] joined as',_myPeerId,'room',msg.roomId);
+      applyMediaState(msg.mediaState);
+
+      // Replace self-placeholder with real peerId
+      if(_students.has('self')){
+        const s=_students.get('self'); _students.delete('self');
+        _students.set(_myPeerId,s);
+      } else { addToAttendance(_myPeerId,_myName,_myRole,true); }
+
+      // Pre-populate all existing peers from server list (with role)
+      for(const p of (msg.peers||[])){
+        _peerNames[p.id]=p.name||'Peer';
+        _peerRoles[p.id]=p.role||'student';
+        addToAttendance(p.id,_peerNames[p.id],_peerRoles[p.id],true);
+      }
+      renderAttendance(); updateInstructorUI();
+
+      // As the newcomer, we create offers to ALL existing peers in parallel.
+      // Parallel (not sequential) — no await inside the loop.
+      const offerJobs=(msg.peers||[]).map(p=>createOffer(p.id));
+      await Promise.all(offerJobs);
+      break;
+    }
+
+    case 'peer_joined':{
+      const pid=msg.peerId, name=msg.name||'Peer', role=msg.role||'student';
+      _peerNames[pid]=name; _peerRoles[pid]=role;
+
+      // Ban check for instructor
+      if(_myRole==='instructor' && checkBanned(pid,name)){
+        _bannedPeers.add(pid);
+        setTimeout(()=>{ dcSend(pid,{type:'edu-kicked',by:_myName}); cleanupPeer(pid); },1000);
+        return;
+      }
+
+      addToAttendance(pid,name,role,true);
+      renderAttendance(); patchVideoGrid();
+      showToast(`✅ ${name} joined`);
+      // The newcomer sends US an offer — we wait for it (don't create one here)
+      break;
+    }
+
+    case 'peer_left':{
+      const pid=msg.peerId;
+      const who=_peerNames[pid]||'Someone';
+      const s=_students.get(pid);
+      if(s){ s.present=false; s.leftAt=Date.now(); }
+      cleanupPeer(pid);
+      delete _peerConns[pid]; delete _peerStreams[pid];
+      delete _peerMuted[pid]; delete _peerCamOff[pid]; delete _peerHands[pid];
+      renderAttendance(); patchVideoGrid();
+      showToast(`👋 ${who} left`);
+      break;
+    }
+
+    case 'offer':
+      await handleOffer(msg);
+      break;
+
+    case 'answer':
+      if(_peerConns[msg.from]){
+        try{ await _peerConns[msg.from].setRemoteDescription(
+          new RTCSessionDescription(msg.sdp)); }
+        catch(e){ console.error('[edumeet] setRemoteDescription(answer)',e); }
+      }
+      break;
+
+    case 'ice-candidate':
+      if(_peerConns[msg.from]&&msg.candidate){
+        try{ await _peerConns[msg.from].addIceCandidate(
+          new RTCIceCandidate(msg.candidate)); }
+        catch(e){ /* benign during renegotiation */ }
+      }
+      break;
+
+    case 'media-state':
+      applyMediaState(msg.mediaState);
+      break;
+
+    case 'error':
+      console.warn('[edumeet] server error',msg.code,msg.message);
+      if(msg.code==='room_full') showToast('❌ Room is full (max 500)');
+      break;
+  }
+}
+
+/* ── Offer/Answer ── */
+async function createOffer(peerId){
+  const pc=createPC(peerId, true);  // createPC attaches active screen track if present
+  try{
+    ensureScreenReceiveTransceivers(pc, peerId);
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    wsSend({type:'offer',to:peerId,sdp:pc.localDescription});
+    if(_activeScreenTrack) console.log('[ScreenShare] Offer to late joiner includes screen track:', peerId.slice(0,8));
+  }catch(e){ console.error('[edumeet] createOffer failed',e); }
+}
+
+async function handleOffer(msg){
+  const peerId=msg.from;
+  // ── CRITICAL: NEVER recreate a PC that already exists and is working.
+  //    Recreating destroys all existing tracks and DCs.
+  //    Only create a new PC if none exists for this peer.
+  let pc=_peerConns[peerId];
+  if(!pc) pc=createPC(peerId, false);
+
+  try{
+    await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    const answer=await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    wsSend({type:'answer',to:peerId,sdp:pc.localDescription});
+    if(_activeScreenTrack?.readyState==='live'){
+      setTimeout(()=>_renegotiate(pc, peerId), 250);
+    }
+  }catch(e){ console.error('[edumeet] handleOffer failed',e); }
+}
+
+/* ── RTCPeerConnection factory ── */
+function createPC(peerId, isOfferer){
+  // Close any truly dead connection (closed/failed state only)
+  const existing=_peerConns[peerId];
+  if(existing){
+    const s=existing.connectionState;
+    if(s==='closed'||s==='failed'){
+      existing.onconnectionstatechange=null; existing.onicecandidate=null;
+      existing.ontrack=null; existing.ondatachannel=null;
+      try{ existing.close(); }catch{}
+    } else {
+      // PC is alive — reuse it; caller should not have called createPC
+      return existing;
+    }
+  }
+
+  const pc=new RTCPeerConnection({
+    iceServers:    _iceServers.length ? _iceServers : DEFAULT_ICE,
+    iceTransportPolicy: 'all',
+    bundlePolicy:  'max-bundle',   // bundle all tracks on one transport
+    rtcpMuxPolicy: 'require',
+  });
+  _peerConns[peerId]=pc;
+
+  // ── Local media tracks ──────────────────────────────────────────────────
+  if(_localStream){
+    _localStream.getTracks().forEach(t=>pc.addTrack(t,_localStream));
+  }
+
+  // ── Active screen share — add to new PC so late joiner gets it ──────────
+  // Use the real getDisplayMedia stream so its SDP msid can be matched by late joiners.
+  if(_activeScreenTrack && _activeScreenTrack.readyState==='live'){
+    if(!pc.getSenders().find(s=>s.track?.id===_activeScreenTrack.id)){
+      const screenStream = _activeScreenStream || new MediaStream([_activeScreenTrack]);
+      pc.addTrack(_activeScreenTrack, screenStream);
+      console.log('[ScreenShare] Attaching active screen track to new peer:', peerId.slice(0,8));
+    }
+  }
+
+  // ── ICE candidates ───────────────────────────────────────────────────────
+  pc.onicecandidate=e=>{
+    if(e.candidate) wsSend({type:'ice-candidate',to:peerId,candidate:e.candidate});
+  };
+
+  pc.oniceconnectionstatechange=()=>{
+    console.log(`[edumeet] ICE ${peerId.slice(0,6)} →`,pc.iceConnectionState);
+  };
+
+  // ── Remote track handling ─────────────────────────────────────────────────
+  pc.ontrack=e=>{
+    const track=e.track;
+    if(!track) return;
+
+    if(track.kind==='audio'){
+      // Audio always goes to a dedicated <audio> element — never to peerStreams
+      attachRemoteAudio(peerId,track);
+      return;
+    }
+
+    // ── Video track: is it a screen share or a camera? ──────────────────
+    // Detection strategy (in priority order):
+    // 1. contentHint='detail' — set by the sharer before addTrack (most reliable)
+    // 2. DC flag: _peerSharing===peerId was set when edu-screen-start arrived
+    // 3. Track label patterns from getDisplayMedia (Chrome/Firefox/Safari)
+    // 4. Second video track from this peer (camera already in peerStreams)
+
+    const hint  = track.contentHint||'';
+    const lbl   = (track.label||'').toLowerCase();
+
+    // byStream/byTrack: the sharer publishes the real screen msid via signaling.
+    const expectedStreamId = _screenStreamIds[peerId];
+    const expectedTrackId  = _screenTrackIds[peerId];
+    const byStream = !!expectedStreamId && e.streams.some(s=>s.id===expectedStreamId);
+    const byTrack  = !!expectedTrackId && track.id===expectedTrackId;
+    const byState  = _peerSharing===peerId;
+    // byLabel: getDisplayMedia tracks have recognisable labels on most platforms
+    const byLabel  = lbl.includes('screen')||lbl.includes('window')||
+                     lbl.includes('display')||lbl.includes('monitor')||
+                     lbl.includes('web-contents')||lbl.includes('tab');
+    // byHint: only reliable locally (NOT transmitted over wire — kept as last resort)
+    const byHint   = hint==='detail';
+    // bySecond: peer already has a camera track — this second video is the screen
+    const bySecond = (_peerStreams[peerId]?.getVideoTracks().length||0)>=1;
+
+    const bySingleExpected = byState && !expectedStreamId && !expectedTrackId && !bySecond;
+    const isScreen = byStream||byTrack||byLabel||byHint||bySecond||bySingleExpected;
+    if(isScreen) console.log('[ScreenShare] Screen track detected for', peerId.slice(0,8),
+      {byStream,byTrack,byState,byLabel,byHint,bySecond,bySingleExpected});
+
+    if(isScreen){
+      // Store the track so edu-screen-start poll can find it directly
+      _remoteScreenTracks[peerId]=track;
+      // Show in spotlight
+      const spotStream=new MediaStream([track]);
+      showSpotlight(spotStream,
+        `🖥 ${_peerNames[peerId]||'Instructor'} is sharing their screen`);
+      track.addEventListener('ended',()=>{
+        hideSpotlight(); _peerSharing=null;
+        delete _remoteScreenTracks[peerId];
+      });
+    } else {
+      // Camera track — add to peer stream for the video grid
+      if(!_peerStreams[peerId]) _peerStreams[peerId]=new MediaStream();
+      if(!_peerStreams[peerId].getTracks().find(x=>x.id===track.id))
+        _peerStreams[peerId].addTrack(track);
+      patchVideoGrid();
+    }
+  };
+
+  // ── Data channel ─────────────────────────────────────────────────────────
+  if(isOfferer){
+    const dc=pc.createDataChannel('edu',{ordered:true,maxRetransmits:3});
+    _peerDCs[peerId]=dc;
+    wireDataChannel(dc,peerId);
+  } else {
+    pc.ondatachannel=e=>{
+      _peerDCs[peerId]=e.channel;
+      wireDataChannel(e.channel,peerId);
+    };
+  }
+
+  // ── Connection state ──────────────────────────────────────────────────────
+  pc.onconnectionstatechange=()=>{
+    const s=pc.connectionState;
+    console.log(`[edumeet] PC ${peerId.slice(0,6)} →`,s);
+    if(s==='failed'||s==='closed'){
+      cleanupPeer(peerId);
+      delete _peerConns[peerId]; delete _peerStreams[peerId];
+      const stu=_students.get(peerId);
+      if(stu&&stu.present){ stu.present=false; stu.leftAt=Date.now(); }
+      renderAttendance(); patchVideoGrid();
+    }
+  };
+
+  return pc;
+}
+
+/* ── Data channel lifecycle ── */
+function wireDataChannel(dc, peerId){
+  dc.onopen=()=>{
+    console.log('[edumeet] DC open →',peerId.slice(0,6));
+
+    // 1. Send our own meta
+    dcSend(peerId,{type:'edu-meta',name:_myName,role:_myRole,
+      micOn:_micOn,camOn:_camOn,handUp:_handUp,peerId:_myPeerId});
+
+    // 2. Send full roster so this peer learns about everyone we know
+    const roster=[];
+    _students.forEach((s,pid)=>{
+      if(pid===_myPeerId||pid==='self'||pid===peerId||!s.present) return;
+      roster.push({
+        peerId:pid, name:s.name, role:s.role,
+        micOn:!_peerMuted[pid], camOn:!_peerCamOff[pid],
+      });
+    });
+    if(roster.length) dcSend(peerId,{type:'edu-roster',peers:roster});
+
+    // 3. If we are actively sharing a screen, notify the late joiner immediately.
+    //    This sets _peerSharing on their side before ontrack fires, enabling
+    //    reliable screen track detection via the byDC signal.
+    if(_activeScreenTrack && _activeScreenTrack.readyState==='live'){
+      console.log('[ScreenShare] Notifying late joiner of active share:', peerId.slice(0,8));
+      dcSend(peerId,{type:'edu-screen-start',
+        sharer:_myName, sharerPeerId:_myPeerId,
+        streamId:_activeScreenStream?.id||null,
+        trackId:_activeScreenTrack.id});
+    }
+
+    // 4. Flush any queued messages
+    flushDcQueue(peerId);
+  };
+
+  dc.onmessage=e=>{ try{ handleData(peerId,JSON.parse(e.data)); }catch{} };
+  dc.onerror  =e=>console.warn('[edumeet] DC error',e);
+  dc.onclose  =()=>console.log('[edumeet] DC closed',peerId.slice(0,6));
+}
+
+/* ── Audio elements ── */
+const _audioEls={};
+
+function attachRemoteAudio(peerId, track){
+  const existing=_audioEls[peerId];
+  if(existing?.srcObject?.getAudioTracks().find(t=>t.id===track.id)) return;
+
+  let el=existing;
+  if(!el){
+    el=document.createElement('audio');
+    el.autoplay=true; el.muted=false; el.volume=1.0;
+    el.style.cssText='position:fixed;width:0;height:0;opacity:0;pointer-events:none';
+    document.body.appendChild(el);
+    _audioEls[peerId]=el;
+  }
+  el.srcObject=new MediaStream([track]);
+
+  const spkId=$('sel-spk')?.value;
+  if(spkId && typeof el.setSinkId==='function') el.setSinkId(spkId).catch(()=>{});
+
+  const play=()=>el.play().catch(err=>{
+    if(err.name==='NotAllowedError'){
+      const unlock=()=>{ el.play().catch(()=>{});
+        ['click','keydown','touchstart'].forEach(ev=>document.removeEventListener(ev,unlock));};
+      ['click','keydown','touchstart'].forEach(ev=>document.addEventListener(ev,unlock,{once:true,passive:true}));
+    }
+  });
+  setTimeout(play,50);
+}
+
+function removeRemoteAudio(peerId){
+  const el=_audioEls[peerId];
+  if(el){ el.srcObject=null; el.remove(); delete _audioEls[peerId]; }
+}
+
+/* ── Peer cleanup ── */
+function cleanupPeer(peerId){
+  const pc=_peerConns[peerId];
+  if(pc){
+    pc.onconnectionstatechange=null; pc.onicecandidate=null;
+    pc.ontrack=null; pc.ondatachannel=null; pc.onsignalingstatechange=null;
+    try{ pc.close(); }catch{}
+  }
+  removeRemoteAudio(peerId);
+  delete _peerDCs[peerId];
+  if(_dcQueues[peerId]) delete _dcQueues[peerId];
+}
+
+/* ── DC message queue (for messages sent before DC opens) ── */
+const _dcQueues={};
+
+function dcSend(peerId, data){
+  const dc=_peerDCs[peerId];
+  if(dc?.readyState==='open'){
+    try{ dc.send(JSON.stringify(data)); }catch(e){ console.warn('[edumeet] dcSend',e); }
+  } else {
+    if(!_dcQueues[peerId]) _dcQueues[peerId]=[];
+    _dcQueues[peerId].push(data);
+  }
+}
+
+function flushDcQueue(peerId){
+  const q=_dcQueues[peerId];
+  if(!q?.length) return;
+  const dc=_peerDCs[peerId];
+  if(dc?.readyState!=='open') return;
+  while(q.length){ try{ dc.send(JSON.stringify(q.shift())); }catch{} }
+  delete _dcQueues[peerId];
+}
+
+function broadcastData(data){
+  for(const peerId of Object.keys(_peerDCs)) dcSend(peerId,data);
+}
+
+function broadcastMeta(){
+  broadcastData({type:'edu-meta',name:_myName,role:_myRole,
+    micOn:_micOn,camOn:_camOn,handUp:_handUp,peerId:_myPeerId,
+    forceMuted:_myForceMuted});
+}
+
+/* ── Renegotiation (for mid-session track changes like screen share) ── */
+async function _renegotiate(pc, peerId){
+  try{
+    if(pc.signalingState!=='stable'){
+      await new Promise(res=>{
+        const iv=setInterval(()=>{
+          if(pc.signalingState==='stable'){ clearInterval(iv); res(); }
+        },80);
+        setTimeout(()=>{ clearInterval(iv); res(); },4000);
+      });
+    }
+    if(pc.connectionState==='closed'||pc.connectionState==='failed') return;
+    const offer=await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    wsSend({type:'offer',to:peerId,sdp:pc.localDescription});
+  }catch(e){ console.warn('[edumeet] _renegotiate',peerId?.slice(0,6),e.message); }
+}
+
+/* ── handleData — all DataChannel message types ── */
+function handleData(from, d){
+  if(!d?.type) return;
+  switch(d.type){
+
+    case 'edu-meta':
+      if(d.name) _peerNames[from]=d.name;
+      if(d.role) _peerRoles[from]=d.role;
+      _peerMuted[from] =!d.micOn;
+      _peerCamOff[from]=!d.camOn;
+      { const prev=_peerHands[from]; _peerHands[from]=!!d.handUp;
+        if(_myRole==='instructor'&&!prev&&_peerHands[from])
+          showToast(`✋ ${_peerNames[from]||'A student'} raised their hand`); }
+      { const stu=_students.get(from);
+        if(stu){ if(d.name) stu.name=d.name; if(d.role) stu.role=d.role; stu.present=true; }
+        else { addToAttendance(from,d.name||'Peer',d.role||'student',true); } }
+      patchVideoGrid(); renderAttendance();
+      break;
+
+    case 'edu-roster':
+      // Merge full peer list — handles late-join gaps and missed peer_joined signals
+      if(Array.isArray(d.peers)){
+        let changed=false;
+        for(const p of d.peers){
+          if(!p.peerId||p.peerId===_myPeerId) continue;
+          _peerNames[p.peerId]=p.name||'Peer';
+          _peerRoles[p.peerId]=p.role||'student';
+          _peerMuted[p.peerId] =!p.micOn;
+          _peerCamOff[p.peerId]=!p.camOn;
+          // Add/update attendance entry
+          addToAttendance(p.peerId,p.name||'Peer',p.role||'student',true);
+          // If we have no PC for this peer, create one — they're reachable via mesh
+          // The other peer will also create one (or already has), so whoever sends
+          // the offer first wins; duplicate offers are handled by handleOffer reuse.
+          if(!_peerConns[p.peerId] && _myPeerId){
+            createOffer(p.peerId).catch(()=>{});
+          }
+          changed=true;
+        }
+        if(changed){ renderAttendance(); patchVideoGrid(); }
+      }
+      break;
+
+    case 'edu-chat':
+      appendChat(d.name||_peerNames[from]||'Peer',d.text,false);
+      break;
+
+    case 'edu-announce':
+      showAnnouncement(d.name||'Instructor',d.text);
+      break;
+
+    case 'edu-mark-all-present':
+      _students.forEach(s=>s.present=true); renderAttendance();
+      showToast('✅ Instructor marked attendance');
+      break;
+
+    case 'edu-kicked':
+      sessionStorage.removeItem('edumeet_session');
+      sessionStorage.setItem('edumeet_kicked','1');
+      showToast(`🚫 Removed by ${d.by||'instructor'}`);
+      setTimeout(()=>leaveRoom(),1500);
+      break;
+
+    case 'edu-screen-request':
+      if(_myRole==='instructor') showScreenRequestToast(d.name,from);
+      break;
+
+    case 'edu-screen-approved':
+      showToast('✅ Screen share approved!');
+      $('ctrl-request-screen').disabled=false;
+      startStudentScreenShare();
+      break;
+
+    case 'edu-screen-denied':
+      showToast('❌ Screen share request declined');
+      $('ctrl-request-screen').disabled=false;
+      $('ctrl-request-screen').querySelector('span').textContent='Request';
+      break;
+
+    case 'edu-force-mute':
+      if(d.mute){
+        _myForceMuted = true;     // lock the mute — student cannot self-unmute
+        _micOn = false;
+        _localStream?.getAudioTracks().forEach(t=>{ t.enabled=false; });
+        broadcastMeta();
+        // Visually lock the mic button: disabled + distinct locked style
+        const micBtn=$('ctrl-mic');
+        micBtn.classList.add('off');
+        micBtn.classList.add('force-muted');  // CSS hook for locked state
+        micBtn.querySelector('span').textContent='Muted';
+        micBtn.title='You have been muted by the instructor';
+        // Sync icon to muted state
+        if(micBtn.querySelector('svg')) micBtn.querySelector('svg').replaceWith(micSVG(true));
+        showToast(`🔇 ${d.by||'Instructor'} muted your microphone`);
+      } else {
+        _myForceMuted = false;    // unlock — student may now toggle their own mic
+        // Restore button to normal interactive state
+        const micBtn=$('ctrl-mic');
+        micBtn.classList.remove('force-muted');
+        micBtn.title=_micOn?'Mute microphone':'Unmute microphone';
+        showToast(`🔈 ${d.by||'Instructor'} allowed you to unmute`);
+      }
+      break;
+
+    case 'edu-poll-start':
+      if(d.options?.length>=2){
+        _activePoll={question:d.question,options:d.options,
+          results:new Array(d.options.length).fill(0)};
+        _myPollVote=null; renderPollVoting(_activePoll);
+      }
+      break;
+
+    case 'edu-poll-vote':
+      if(_activePoll&&d.optionIdx!=null&&d.optionIdx<_activePoll.results.length){
+        _activePoll.results[d.optionIdx]++;
+        if(_myRole==='instructor') renderPollResults(_activePoll);
+      }
+      break;
+
+    case 'edu-poll-end':
+      if(_activePoll) renderPollResults(_activePoll);
+      break;
+
+        case 'edu-screen-start':
+      // Set screen-share identity before ontrack fires so the receiver can classify it.
+      rememberRemoteScreenShare({
+        active:true,
+        peerId:d.sharerPeerId||from,
+        name:d.sharer||_peerNames[from]||'Instructor',
+        streamId:d.streamId||null,
+        trackId:d.trackId||null,
+      });
+      {
+        const sharePeerId=d.sharerPeerId||from;
+        const sharerName=d.sharer||_peerNames[sharePeerId]||'Instructor';
+        const label=`🖥 ${sharerName} is sharing their screen`;
+
+        if($('screen-spotlight')?.classList.contains('visible')){
+          // ontrack already fired and showed the spotlight — just update the label
+          const lbl=$('screen-spotlight-label');
+          if(lbl) lbl.textContent=label;
+          break;
+        }
+
+        // ontrack has not fired yet.
+        // WRONG approach: poll _peerStreams[from] — screen tracks are NEVER added there.
+        // CORRECT: poll the PC's getReceivers() for a live video track.
+        showToast(label);
+        let tries=0;
+        const poll=setInterval(()=>{
+          tries++;
+          if($('screen-spotlight')?.classList.contains('visible')){
+            clearInterval(poll); return;
+          }
+          const pc=_peerConns[sharePeerId];
+          if(pc){
+            const videoReceivers=pc.getReceivers().filter(r=>
+              r.track?.kind==='video'&&r.track.readyState==='live');
+            // Pick the screen track receiver:
+            // If there are 2 video receivers, the 2nd is screen.
+            // If there is 1, it may be screen (cam-off sharer) — use _peerSharing as confirmation.
+            let screenTrack=null;
+            if(videoReceivers.length>=2){
+              // Find the one NOT already in _peerStreams
+              const camTrackIds=new Set((_peerStreams[sharePeerId]?.getVideoTracks()||[]).map(t=>t.id));
+              const screen=videoReceivers.find(r=>!camTrackIds.has(r.track.id));
+              screenTrack=screen?.track||videoReceivers[1].track;
+            } else if(videoReceivers.length===1&&_peerSharing===sharePeerId){
+              screenTrack=videoReceivers[0].track;
+            }
+            if(screenTrack){
+              clearInterval(poll);
+              showSpotlight(new MediaStream([screenTrack]),label);
+              return;
+            }
+          }
+          if(tries>60) clearInterval(poll);
+        },100);
+      }
+      break;
+
+        case 'edu-screen-stop':
+      rememberRemoteScreenShare(null);
+      showToast('🖥 Screen share ended');
+      break;
+
+    case 'edu-end-class':
+      showToast(`📛 ${d.by||'Instructor'} ended the class`);
+      setTimeout(()=>leaveRoom(),1200);
+      break;
+  }
+}
+
+
+
+/* URL params handled in initLanding() */
+
+/* ══════════════════════════════════════════════════════
+   REJOIN ON REFRESH
+   On unload (tab refresh / accidental close): save session to sessionStorage.
+   On next load: detect saved session and skip straight to pre-join lobby.
+   On intentional leave (leaveRoom): sessionStorage is cleared first,
+   so the auto-rejoin does not trigger.
+══════════════════════════════════════════════════════ */
+(function setupRejoin(){
+  // If this student was kicked, show a message on the landing screen
+  if(sessionStorage.getItem('edumeet_kicked')){
+    sessionStorage.removeItem('edumeet_kicked');
+    // Show a brief notice — we'll add a toast after screens are initialized
+    setTimeout(()=>showToast('🚫 You were removed from the class by the instructor'), 500);
+  }
+
+  // ── Save session on page unload (refresh / accidental close) ──
+  window.addEventListener('beforeunload', ()=>{
+    // Only save if we're actually in a meeting
+    if(!_roomId || !_myName) return;
+    sessionStorage.setItem('edumeet_session', JSON.stringify({
+      roomId   : _roomId,
+      myName   : _myName,
+      myRole   : _myRole,
+      className: _className,
+      micOn    : _micOn,
+      camOn    : _camOn,
+      savedAt  : Date.now(),
+    }));
+  });
+
+  // ── On page load: check for a saved session ──
+  const raw = sessionStorage.getItem('edumeet_session');
+  if(!raw) return;
+  let saved;
+  try{ saved=JSON.parse(raw); }catch{ sessionStorage.removeItem('edumeet_session'); return; }
+
+  // Discard stale sessions (older than 30 minutes)
+  if(!saved.roomId || !saved.myName || Date.now()-saved.savedAt > 30*60*1000){
+    sessionStorage.removeItem('edumeet_session');
+    return;
+  }
+
+  // Valid session found — restore state and skip directly into the meeting.
+  // We do NOT go through goToPreJoin() because that shows the lobby screen
+  // and waits for the user to click "Join Class Now" again (the bug in Image 1).
+  _myName    = saved.myName;
+  _myRole    = saved.myRole   || 'student';
+  _roomId    = saved.roomId;
+  _className = saved.className || 'Class';
+  sessionStorage.removeItem('edumeet_session'); // consume it — don't loop on next refresh
+
+  // Restore saved mic/cam preferences if present
+  if(saved.micOn !== undefined) _micOn = saved.micOn;
+  if(saved.camOn !== undefined) _camOn = saved.camOn;
+
+  // Brief toast so the user knows a rejoin is happening, then enter directly
+  showToast('🔄 Reconnecting to class…');
+
+  // Acquire media (same progressive-fallback as enterMeeting) then join
+  setTimeout(async ()=>{
+    const aConst={echoCancellation:true,noiseSuppression:true,autoGainControl:true,suppressLocalAudioPlayback:true};
+    const vConst={width:{ideal:1280},height:{ideal:720}};
+    if(_camOn&&_micOn){
+      try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:vConst}); }
+      catch{ try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:false}); _camOn=false; }
+      catch{ try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:false,video:vConst}); _micOn=false; }
+      catch{ _localStream=null; _camOn=false; _micOn=false; } } }
+    } else if(_micOn){
+      try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:aConst,video:false}); }
+      catch{ _localStream=null; _micOn=false; }
+    } else if(_camOn){
+      try{ _localStream=await navigator.mediaDevices.getUserMedia({audio:false,video:vConst}); }
+      catch{ _localStream=null; _camOn=false; }
+    }
+    if(_localStream){
+      _localStream.getAudioTracks().forEach(t=>t.enabled=_micOn);
+      _localStream.getVideoTracks().forEach(t=>t.enabled=_camOn);
+    }
+    showScreen('meet');
+    initMeetingUI();
+    connectSignaling();
+  }, 300);
+})();
+</script>
